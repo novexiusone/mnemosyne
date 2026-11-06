@@ -21,7 +21,7 @@ final class AppDatabase {
     final database = await (factory ?? databaseFactory).openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 4,
+        version: 5,
         onConfigure: (db) async {
           await _migrateNoteKinds(db);
           await db.execute('PRAGMA foreign_keys = ON');
@@ -42,6 +42,7 @@ final class AppDatabase {
               'ALTER TABLE deck_folders ADD COLUMN parent_id TEXT',
             );
           }
+          if (oldVersion < 5) await _dropReviewLogCardKey(db);
         },
       ),
     );
@@ -97,6 +98,21 @@ Future<void> _migrateNoteKinds(Database db) async {
   });
 }
 
+Future<void> _dropReviewLogCardKey(Database db) async {
+  await db.execute(
+    _reviewLogsTable.replaceFirst('TABLE review_logs', 'TABLE review_logs_new'),
+  );
+  await db.execute('INSERT INTO review_logs_new SELECT * FROM review_logs');
+  await db.execute('DROP TABLE review_logs');
+  await db.execute('ALTER TABLE review_logs_new RENAME TO review_logs');
+  await db.execute(
+    'CREATE INDEX idx_review_logs_date ON review_logs(reviewed_at)',
+  );
+  await db.execute(
+    'CREATE INDEX idx_review_logs_card ON review_logs(card_id, reviewed_at)',
+  );
+}
+
 /// A rebuild by [_migrateNoteKinds] already created the column.
 Future<void> _addNoteHints(Database db) async {
   final columns = await db.rawQuery('PRAGMA table_info(notes)');
@@ -110,6 +126,19 @@ Future<void> _addNoteHints(Database db) async {
 const _scoreSnapshotsTable = '''CREATE TABLE score_snapshots (
     day TEXT PRIMARY KEY,
     value INTEGER NOT NULL
+  )''';
+
+// Logs outlive their cards: another device may sync a log whose card was deleted
+// before it ever synced, so card_id deliberately has no foreign key.
+const _reviewLogsTable = '''CREATE TABLE review_logs (
+    id TEXT PRIMARY KEY,
+    card_id TEXT NOT NULL,
+    rating INTEGER NOT NULL,
+    review_duration_ms INTEGER NOT NULL DEFAULT 0,
+    reviewed_at INTEGER NOT NULL,
+    previous_state INTEGER NOT NULL,
+    previous_json TEXT NOT NULL,
+    next_json TEXT NOT NULL
   )''';
 
 const _schema = <String>[
@@ -155,16 +184,7 @@ const _schema = <String>[
     last_review INTEGER,
     deleted_at INTEGER
   )''',
-  '''CREATE TABLE review_logs (
-    id TEXT PRIMARY KEY,
-    card_id TEXT NOT NULL REFERENCES cards(id),
-    rating INTEGER NOT NULL,
-    review_duration_ms INTEGER NOT NULL DEFAULT 0,
-    reviewed_at INTEGER NOT NULL,
-    previous_state INTEGER NOT NULL,
-    previous_json TEXT NOT NULL,
-    next_json TEXT NOT NULL
-  )''',
+  _reviewLogsTable,
   '''CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)''',
   '''CREATE TABLE sync_entities (
     entity_type TEXT NOT NULL,

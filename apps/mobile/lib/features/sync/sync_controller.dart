@@ -48,7 +48,9 @@ class SyncController extends ChangeNotifier {
       _failureDismissed = false;
       revision.value++;
       _set(SyncPhase.idle);
-    } catch (error) {
+    } catch (error, stack) {
+      // The user only sees a sentence; the cause would otherwise be lost.
+      if (kDebugMode) debugPrint('Sync failed: $error\n$stack');
       _error = error;
       _set(SyncPhase.failed);
     }

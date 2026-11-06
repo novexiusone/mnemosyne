@@ -79,6 +79,16 @@ void main() {
         onCreate: (db, _) async {
           await db.execute('CREATE TABLE deck_folders (id TEXT PRIMARY KEY)');
           await db.execute('CREATE TABLE decks (id TEXT PRIMARY KEY)');
+          await db.execute('''CREATE TABLE review_logs (
+            id TEXT PRIMARY KEY,
+            card_id TEXT NOT NULL REFERENCES cards(id),
+            rating INTEGER NOT NULL,
+            review_duration_ms INTEGER NOT NULL DEFAULT 0,
+            reviewed_at INTEGER NOT NULL,
+            previous_state INTEGER NOT NULL,
+            previous_json TEXT NOT NULL,
+            next_json TEXT NOT NULL
+          )''');
           await db.execute('''CREATE TABLE notes (
             id TEXT PRIMARY KEY,
             deck_id TEXT NOT NULL REFERENCES decks(id),
