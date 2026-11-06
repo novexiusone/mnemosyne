@@ -1,3 +1,10 @@
+# 1.0.0 (2026-11-06)
+
+
+### Features
+
+* add Mnemosyne desktop app, Android app and sync API ([4ecf28d](https://github.com/novexone/mnemosyne/commit/4ecf28d98a94b78d763ccbc4cc9c41e150ac89fc))
+
 # Changelog
 
 All notable changes are documented here. Releases use semantic versioning and Conventional Commits.
