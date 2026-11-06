@@ -80,8 +80,10 @@ export const api = {
     invoke<void>("set_connection_mode", { mode }),
   mediaDir: () => invoke<string>("get_media_dir"),
   importMedia: (sourcePath: string) => invoke<ImportedMedia>("import_media", { sourcePath }),
-  importMediaBytes: (bytes: number[], extension: string) =>
-    invoke<ImportedMedia>("import_media_bytes", { bytes, extension }),
+  importMediaBytes: (bytes: Uint8Array, extension: string) =>
+    invoke<ImportedMedia>("import_media_bytes", bytes, {
+      headers: { "x-media-extension": extension },
+    }),
   syncNotifications: () => invoke<void>("sync_notifications"),
   sendTestNotification: () => invoke<void>("send_test_notification"),
   login: (baseUrl: string, email: string, password: string, deviceName: string) =>

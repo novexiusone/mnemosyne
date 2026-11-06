@@ -6,6 +6,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { AudioPlayer } from "@/features/media/audio-player";
 import { api } from "@/lib/tauri";
 import { renderCloze } from "@/lib/cloze";
 import { cn } from "@/lib/utils";
@@ -56,8 +57,7 @@ export function MarkdownView({
               mediaDir && source && !/^(https?:|data:|asset:|blob:|\/)/.test(source)
                 ? convertFileSrc(`${mediaDir}/${source}`)
                 : source;
-            if (/\.(mp3|wav|ogg|m4a)$/i.test(source))
-              return <audio controls src={resolved} className="w-full" />;
+            if (/\.(mp3|wav|ogg|m4a)$/i.test(source)) return <AudioPlayer src={resolved} />;
             if (/\.(mp4|webm|mov)$/i.test(source))
               return <video controls src={resolved} className="max-w-full rounded-control" />;
             const width = imageWidth(title);

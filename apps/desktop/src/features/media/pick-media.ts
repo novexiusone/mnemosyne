@@ -47,11 +47,20 @@ export async function pickMedia(kind: keyof typeof FILE_TYPES): Promise<Imported
   return path ? remember(await api.importMedia(path)) : null;
 }
 
-export function isPastableImage(file: File) {
-  return file.type in PASTED_EXTENSIONS;
+function extensionOf(file: File) {
+  const named = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return FILE_TYPES.all.includes(named) ? named : PASTED_EXTENSIONS[file.type];
 }
 
-export async function importPastedImage(file: File): Promise<ImportedMedia> {
-  const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
-  return remember(await api.importMediaBytes(bytes, PASTED_EXTENSIONS[file.type]));
+export function isImportableMedia(file: File) {
+  return Boolean(extensionOf(file));
+}
+
+export function isImportableImage(file: File) {
+  return FILE_TYPES.images.includes(extensionOf(file));
+}
+
+export async function importMediaFile(file: File): Promise<ImportedMedia> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return remember(await api.importMediaBytes(bytes, extensionOf(file)));
 }

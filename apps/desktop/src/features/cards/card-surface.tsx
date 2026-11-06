@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { EditorView } from "@codemirror/view";
+import { useMediaDrop } from "@/features/media/use-media-drop";
 import { useI18n } from "@/features/settings/i18n";
 import { cn } from "@/lib/utils";
 import { CardFields } from "./card-fields";
 import { CardPreview, PreviewHeader } from "./card-preview";
 import { FormatBar } from "./editor/format-bar";
+import { insertMediaFiles } from "./editor/insert-media-files";
 import type { NoteFields } from "./use-note-form";
 import { ViewToggle, type CardView } from "./view-toggle";
 
@@ -34,9 +36,15 @@ export function CardSurface({
   const [position, setPosition] = useState(0);
   const editing = view === "edit";
   const previewPosition = Math.min(position, Math.max(indices.length - 1, 0));
+  // A file dropped beside the fields goes to the side edited last.
+  const { dragHandlers, onDrop } = useMediaDrop((files) => {
+    if (editing && activeEditor) void insertMediaFiles(activeEditor, files, onError);
+  });
 
   return (
     <article
+      {...dragHandlers}
+      onDrop={onDrop}
       className={cn(
         "flex min-h-[400px] flex-col rounded-panel border bg-surface shadow-[var(--shadow-raised)]",
         className,
