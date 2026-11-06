@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/novexone/mnemosyne/compare/v1.0.2...v1.1.0) (2026-11-06)
+
+
+### Features
+
+* **mobile:** show folders and decks in one list with icons ([6a02a51](https://github.com/novexone/mnemosyne/commit/6a02a5173495461bbc6b0709bf9a4c74bb264745))
+
 ## [1.0.2](https://github.com/novexone/mnemosyne/compare/v1.0.1...v1.0.2) (2026-11-06)
 
 
