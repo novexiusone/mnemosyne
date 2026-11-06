@@ -1,3 +1,10 @@
+## [1.0.2](https://github.com/novexone/mnemosyne/compare/v1.0.1...v1.0.2) (2026-11-06)
+
+
+### Bug Fixes
+
+* **mobile:** keep syncing review logs whose card never synced ([0988fa3](https://github.com/novexone/mnemosyne/commit/0988fa3fa4e50d7f57d88dba2a26e69e9f21de10))
+
 ## [1.0.1](https://github.com/novexone/mnemosyne/compare/v1.0.0...v1.0.1) (2026-11-06)
 
 
