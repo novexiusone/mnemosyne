@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-ssr/
+target/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/bin/
+*.local
+*.log
+.DS_Store
+coverage/
+.tauri/
+release/
+.env
+apps/api/*.db
+apps/api/*.db-shm
+apps/api/*.db-wal

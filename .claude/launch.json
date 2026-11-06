@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "desktop-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--workspace", "@mnemosyne/desktop"],
+      "port": 1420
+    },
+    {
+      "name": "api-dev-no-mail",
+      "runtimeExecutable": "just",
+      "runtimeArgs": ["api-dev-no-mail"],
+      "port": 4100
+    }
+  ]
+}

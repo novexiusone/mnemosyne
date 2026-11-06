@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes are documented here. Releases use semantic versioning and Conventional Commits.
+
+## Unreleased
+
+### Added
+
+- Local Tauri desktop app with decks, Markdown and Cloze cards, FSRS-7 reviews, daily limits and immutable review logs.
+- Dashboard statistics, review heatmap, Anki import, CSV export and reviewable AI card drafts.
+- npm workspace layout with the desktop app under `apps/desktop/`.
+- Root `justfile` as the shared entry point for local and CI checks.
+- German and English interface languages, centralized appearance settings and the supplied light/dark app icons.
+- Opt-in local review reminders with a 24-hour digest, daily time and weekend controls, duplicate-safe scheduling and a review deep link.
+- Native macOS notification sidecar and notification-response delegate.
+- Arc UI component system and activity heatmap.
+- Deck folders with Lucide or emoji icons, deck-to-folder assignment and persistent drag-and-drop ordering with keyboard controls.
+- Reversed, type-in and image-occlusion cards, including answer rules, per-mask scheduling and local image/audio/video media.
+- KaTeX math rendering in Markdown cards.
+- Sync API login, automatic refresh-token rotation, keychain-only session storage and in-app registration with optional email verification.
+
+### Changed
+
+- Moved theme controls and import/export into Settings and removed the outer window rounding.
+- Updated design tokens to match `docs/COLORS.md` and optimized the macOS icon bundle.
+- Replaced folder dialogs with inline creation and editing, including an emoji/Lucide tabbed icon popover.
+- Unified folders and decks in the Arc tree view, with folders as expandable nodes and decks as files at root or nested level.
+
+### Fixed
+
+- Reworked source-dependent AI card drafts into self-contained questions and rejected remaining source references.
+- Stopped the Tauri dev rebuild loop by updating the notification sidecar only when its bytes change and guarded native delegates to bundled app runs.

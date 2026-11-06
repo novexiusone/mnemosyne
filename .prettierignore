@@ -1,0 +1,7 @@
+node_modules
+dist
+target
+apps/desktop/src-tauri/gen
+package-lock.json
+CHANGELOG.md
+apps/desktop/src/components/arc
