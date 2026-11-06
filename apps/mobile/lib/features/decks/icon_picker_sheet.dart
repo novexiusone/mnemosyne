@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../widgets/input_decoration.dart';
 import 'entity_icon.dart';
@@ -104,7 +105,7 @@ class _IconPickerState extends State<_IconPicker> {
                 TextButton(
                   onPressed: () => _finish(''),
                   child: Text(
-                    'Entfernen',
+                    tr('Entfernen'),
                     style: TextStyle(color: colors.muted),
                   ),
                 ),
@@ -117,7 +118,7 @@ class _IconPickerState extends State<_IconPicker> {
                   child: TextField(
                     onChanged: (value) => setState(() => _query = value),
                     textInputAction: TextInputAction.search,
-                    decoration: inputDecoration(context, hint: 'Filtern …')
+                    decoration: inputDecoration(context, hint: tr('Filtern …'))
                         .copyWith(
                           isDense: true,
                           prefixIcon: Icon(
@@ -131,7 +132,7 @@ class _IconPickerState extends State<_IconPicker> {
                 const SizedBox(width: 8),
                 IconButton.outlined(
                   onPressed: () => _pickRandom(groups),
-                  tooltip: 'Zufällig',
+                  tooltip: tr('Zufällig'),
                   icon: const Icon(Icons.shuffle, size: 18),
                 ),
               ],
@@ -141,7 +142,7 @@ class _IconPickerState extends State<_IconPicker> {
               child: groups.isEmpty
                   ? Center(
                       child: Text(
-                        'Nichts gefunden',
+                        tr('Nichts gefunden'),
                         style: TextStyle(color: colors.muted),
                       ),
                     )
@@ -152,7 +153,7 @@ class _IconPickerState extends State<_IconPicker> {
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
                               child: Text(
-                                group.label,
+                                tr(group.label),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,

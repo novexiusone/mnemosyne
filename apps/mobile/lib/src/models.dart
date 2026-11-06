@@ -666,11 +666,12 @@ final class Settings {
     int? newCardsPerDay,
     double? desiredRetention,
     String? theme,
+    String? language,
   }) => Settings(
     newCardsPerDay: newCardsPerDay ?? this.newCardsPerDay,
     desiredRetention: desiredRetention ?? this.desiredRetention,
     theme: theme ?? this.theme,
-    language: language,
+    language: language ?? this.language,
     aiBaseUrl: aiBaseUrl,
     aiModel: aiModel,
     notificationsEnabled: notificationsEnabled,

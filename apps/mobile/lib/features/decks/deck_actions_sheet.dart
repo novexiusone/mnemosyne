@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 
@@ -29,7 +30,7 @@ Future<DeckAction?> showDeckActions(BuildContext context, Deck deck) {
           ),
           ListTile(
             leading: Icon(Icons.school_outlined, color: colors.accent),
-            title: const Text('Lernen'),
+            title: Text(tr('Lernen')),
             onTap: () => Navigator.pop(context, DeckAction.study),
           ),
           ListTile(
@@ -38,18 +39,20 @@ Future<DeckAction?> showDeckActions(BuildContext context, Deck deck) {
               color: colors.warning,
             ),
             title: Text(
-              deck.favorite ? 'Aus Favoriten entfernen' : 'Zu Favoriten',
+              deck.favorite
+                  ? tr('Aus Favoriten entfernen')
+                  : tr('Zu Favoriten'),
             ),
             onTap: () => Navigator.pop(context, DeckAction.toggleFavorite),
           ),
           ListTile(
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Bearbeiten'),
+            title: Text(tr('Bearbeiten')),
             onTap: () => Navigator.pop(context, DeckAction.edit),
           ),
           ListTile(
             leading: Icon(Icons.delete_outline, color: colors.danger),
-            title: Text('Löschen', style: TextStyle(color: colors.danger)),
+            title: Text(tr('Löschen'), style: TextStyle(color: colors.danger)),
             onTap: () => Navigator.pop(context, DeckAction.delete),
           ),
           const SizedBox(height: 8),
@@ -84,22 +87,22 @@ Future<FolderAction?> showFolderActions(
           ),
           ListTile(
             leading: const Icon(Icons.add),
-            title: const Text('Neues Deck hier'),
+            title: Text(tr('Neues Deck hier')),
             onTap: () => Navigator.pop(context, FolderAction.addDeck),
           ),
           ListTile(
             leading: const Icon(Icons.create_new_folder_outlined),
-            title: const Text('Unterordner erstellen'),
+            title: Text(tr('Unterordner erstellen')),
             onTap: () => Navigator.pop(context, FolderAction.addSubfolder),
           ),
           ListTile(
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Bearbeiten'),
+            title: Text(tr('Bearbeiten')),
             onTap: () => Navigator.pop(context, FolderAction.edit),
           ),
           ListTile(
             leading: Icon(Icons.delete_outline, color: colors.danger),
-            title: Text('Löschen', style: TextStyle(color: colors.danger)),
+            title: Text(tr('Löschen'), style: TextStyle(color: colors.danger)),
             onTap: () => Navigator.pop(context, FolderAction.delete),
           ),
           const SizedBox(height: 8),
@@ -118,15 +121,18 @@ Future<bool> confirmFolderDeletion(
     context: context,
     builder: (context) => AlertDialog(
       backgroundColor: colors.background,
-      title: const Text('Ordner löschen?'),
+      title: Text(tr('Ordner löschen?')),
       content: Text(
-        '„${folder.name}“ wird gelöscht. Decks und Unterordner bleiben '
-        'erhalten und rücken eine Ebene nach oben.',
+        tr(
+          '„{name}“ wird gelöscht. Decks und Unterordner bleiben '
+          'erhalten und rücken eine Ebene nach oben.',
+          {'name': folder.name},
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Abbrechen'),
+          child: Text(tr('Abbrechen')),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -134,7 +140,7 @@ Future<bool> confirmFolderDeletion(
             foregroundColor: colors.onAccent,
           ),
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Löschen'),
+          child: Text(tr('Löschen')),
         ),
       ],
     ),
@@ -148,15 +154,18 @@ Future<bool> confirmDeckDeletion(BuildContext context, Deck deck) async {
     context: context,
     builder: (context) => AlertDialog(
       backgroundColor: colors.background,
-      title: const Text('Deck löschen?'),
+      title: Text(tr('Deck löschen?')),
       content: Text(
-        '„${deck.name}“ und alle ${deck.totalCount} Karten darin werden '
-        'gelöscht. Dein Lernverlauf bleibt erhalten.',
+        tr(
+          '„{name}“ und alle {count} Karten darin werden '
+          'gelöscht. Dein Lernverlauf bleibt erhalten.',
+          {'name': deck.name, 'count': deck.totalCount},
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Abbrechen'),
+          child: Text(tr('Abbrechen')),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -164,7 +173,7 @@ Future<bool> confirmDeckDeletion(BuildContext context, Deck deck) async {
             foregroundColor: colors.onAccent,
           ),
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Löschen'),
+          child: Text(tr('Löschen')),
         ),
       ],
     ),

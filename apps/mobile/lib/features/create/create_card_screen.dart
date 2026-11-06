@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/input_decoration.dart';
@@ -16,7 +17,7 @@ typedef _KindText = ({
 
 _KindText _textFor(CardKind kind) => switch (kind) {
   CardKind.basic => (
-    label: 'Einfach',
+    label: 'Standard',
     front: 'Frage',
     back: 'Antwort',
     frontHint: null,
@@ -121,7 +122,9 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
           ..showSnackBar(
             SnackBar(
               content: Text(
-                count == 1 ? 'Karte gespeichert' : '$count Karten gespeichert',
+                count == 1
+                    ? tr('Karte gespeichert')
+                    : tr('{count} Karten gespeichert', {'count': count}),
               ),
             ),
           );
@@ -129,17 +132,19 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
     } on ValidationException catch (error) {
       setState(() => _error = _validationMessage(error));
     } on BackendException {
-      setState(() => _error = 'Die Karte konnte nicht gespeichert werden.');
+      setState(() => _error = tr('Die Karte konnte nicht gespeichert werden.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   String _validationMessage(ValidationException error) => switch (error.code) {
-    'EMPTY_FRONT' => '${_textFor(_kind).front} darf nicht leer sein.',
-    'CLOZE_REQUIRED' => 'Füge mindestens eine Lücke ein.',
-    'ANSWER_REQUIRED' => 'Gib die erwartete Antwort ein.',
-    _ => 'Die Karte ist unvollständig.',
+    'EMPTY_FRONT' => tr('{field} darf nicht leer sein.', {
+      'field': tr(_textFor(_kind).front),
+    }),
+    'CLOZE_REQUIRED' => tr('Füge mindestens eine Lücke ein.'),
+    'ANSWER_REQUIRED' => tr('Gib die erwartete Antwort ein.'),
+    _ => tr('Die Karte ist unvollständig.'),
   };
 
   @override
@@ -157,10 +162,10 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(8, 0, 8, 14),
               child: Text(
-                'Karte erstellen',
+                tr('Karte erstellen'),
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.w600,
@@ -201,14 +206,14 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
           onChanged: (value) => setState(() => _deckId = value),
         ),
         const SizedBox(height: 16),
-        const _Label('Kartentyp'),
+        _Label(tr('Kartentyp')),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             for (final kind in CardKind.values)
               ChoiceChip(
-                label: Text(_textFor(kind).label),
+                label: Text(tr(_textFor(kind).label)),
                 selected: _kind == kind,
                 showCheckmark: false,
                 onSelected: (_) => setState(() {
@@ -221,12 +226,12 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _Label(text.front)),
+            Expanded(child: _Label(tr(text.front))),
             if (_kind == CardKind.cloze)
               TextButton.icon(
                 onPressed: () => _front.value = insertClozeGap(_front.value),
                 icon: const Icon(Icons.data_array, size: 18),
-                label: const Text('Lücke'),
+                label: Text(tr('Lücke')),
               ),
           ],
         ),
@@ -236,17 +241,29 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
           minLines: 2,
           maxLines: 6,
           textCapitalization: TextCapitalization.sentences,
-          decoration: inputDecoration(context, hint: text.frontHint),
+          decoration: inputDecoration(
+            context,
+            hint: switch (text.frontHint) {
+              final hint? => tr(hint),
+              null => null,
+            },
+          ),
         ),
         const SizedBox(height: 16),
-        _Label(text.back),
+        _Label(tr(text.back)),
         TextField(
           controller: _back,
           enabled: !_busy,
           minLines: _kind == CardKind.typein ? 1 : 2,
           maxLines: 6,
           textCapitalization: TextCapitalization.sentences,
-          decoration: inputDecoration(context, hint: text.backHint),
+          decoration: inputDecoration(
+            context,
+            hint: switch (text.backHint) {
+              final hint? => tr(hint),
+              null => null,
+            },
+          ),
         ),
         if (_kind == CardKind.typein) ...[
           const SizedBox(height: 8),
@@ -254,24 +271,24 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
             value: _caseSensitive,
             onChanged: (value) => setState(() => _caseSensitive = value),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Groß- und Kleinschreibung beachten'),
+            title: Text(tr('Groß- und Kleinschreibung beachten')),
           ),
           SwitchListTile(
             value: _ignoreWhitespace,
             onChanged: (value) => setState(() => _ignoreWhitespace = value),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Leerzeichen ignorieren'),
+            title: Text(tr('Leerzeichen ignorieren')),
           ),
         ],
         const SizedBox(height: 16),
-        const _Label('Hinweis'),
+        _Label(tr('Hinweis')),
         TextField(
           controller: _hint,
           enabled: !_busy,
           textCapitalization: TextCapitalization.sentences,
           decoration: inputDecoration(
             context,
-            hint: 'Optional, beim Lernen auf Knopfdruck sichtbar',
+            hint: tr('Optional, beim Lernen auf Knopfdruck sichtbar'),
           ),
         ),
         const SizedBox(height: 16),
@@ -282,7 +299,7 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
           autocorrect: false,
           decoration: inputDecoration(
             context,
-            hint: 'Optional, z. B. kapitel1',
+            hint: tr('Optional, z. B. kapitel1'),
           ),
         ),
         if (_error case final error?) ...[
@@ -306,7 +323,9 @@ class _CreateCardScreenState extends State<CreateCardScreen> {
             ),
           ),
           child: Text(
-            _cardCount > 1 ? '$_cardCount Karten speichern' : 'Karte speichern',
+            _cardCount > 1
+                ? tr('{count} Karten speichern', {'count': _cardCount})
+                : tr('Karte speichern'),
           ),
         ),
       ],
@@ -343,14 +362,14 @@ class _NoDecks extends StatelessWidget {
         children: [
           Icon(Icons.layers_outlined, size: 40, color: colors.muted),
           const SizedBox(height: 12),
-          const Text(
-            'Zuerst ein Deck anlegen',
+          Text(
+            tr('Zuerst ein Deck anlegen'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
-            'Karten gehören immer zu einem Deck.',
+            tr('Karten gehören immer zu einem Deck.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: colors.muted),
           ),
@@ -358,7 +377,7 @@ class _NoDecks extends StatelessWidget {
           Center(
             child: FilledButton(
               onPressed: onOpenDecks,
-              child: const Text('Zu den Decks'),
+              child: Text(tr('Zu den Decks')),
             ),
           ),
         ],

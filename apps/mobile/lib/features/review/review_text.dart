@@ -1,5 +1,6 @@
 import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
+import '../../app/i18n.dart';
 import '../../mnemosyne_backend.dart';
 
 /// The markdown asked for; a reversed card's second direction swaps the sides.
@@ -41,17 +42,19 @@ bool isCorrectAnswer(CardView card, String typed) {
       .any((alternative) => normalize(alternative) == actual);
 }
 
-/// A short German label for how far away the next review is.
+/// A short label for how far away the next review is.
 String formatInterval(double days) {
   final minutes = (days * 1440).round();
-  if (minutes < 60) return '${minutes < 1 ? 1 : minutes} Min.';
-  if (days < 1) return '${(minutes / 60).round()} Std.';
+  if (minutes < 60) {
+    return tr('{minutes} Min.', {'minutes': minutes < 1 ? 1 : minutes});
+  }
+  if (days < 1) return tr('{hours} Std.', {'hours': (minutes / 60).round()});
   if (days < 30) {
     final rounded = days.round();
-    return rounded == 1 ? '1 Tag' : '$rounded Tage';
+    return rounded == 1 ? tr('1 Tag') : tr('{days} Tage', {'days': rounded});
   }
   String decimal(double value) =>
       value.toStringAsFixed(1).replaceFirst('.', ',');
-  if (days < 365) return '${decimal(days / 30.44)} Monate';
-  return '${decimal(days / 365.25)} Jahre';
+  if (days < 365) return tr('{count} Monate', {'count': decimal(days / 30.44)});
+  return tr('{count} Jahre', {'count': decimal(days / 365.25)});
 }

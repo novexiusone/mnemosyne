@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/input_decoration.dart';
@@ -73,7 +74,9 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
   });
 
   String _message(Object error) => switch (error) {
-    ApiException(statusCode: 401) => 'Der Code ist ungültig oder abgelaufen.',
+    ApiException(statusCode: 401) => tr(
+      'Der Code ist ungültig oder abgelaufen.',
+    ),
     _ => accountErrorMessage(error),
   };
 
@@ -82,7 +85,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
     final colors = MnemosyneColors.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Passwort zurücksetzen'),
+        title: Text(tr('Passwort zurücksetzen')),
         backgroundColor: colors.page,
         surfaceTintColor: Colors.transparent,
       ),
@@ -95,14 +98,18 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               children: [
                 Text(
                   _codeSent
-                      ? 'Wenn es ein Konto gibt, haben wir dir einen Code '
-                            'geschickt. Gib ihn mit deinem neuen Passwort ein.'
-                      : 'Wir schicken dir einen Code, mit dem du ein neues '
-                            'Passwort festlegst. Deine synchronisierten Daten '
-                            'sind mit dem alten Passwort verschlüsselt: Sie '
-                            'bleiben nur erhalten, wenn du dich danach auf '
-                            'einem Gerät anmeldest, auf dem du noch '
-                            'eingeloggt warst.',
+                      ? tr(
+                          'Wenn es ein Konto gibt, haben wir dir einen Code '
+                          'geschickt. Gib ihn mit deinem neuen Passwort ein.',
+                        )
+                      : tr(
+                          'Wir schicken dir einen Code, mit dem du ein neues '
+                          'Passwort festlegst. Deine synchronisierten Daten '
+                          'sind mit dem alten Passwort verschlüsselt: Sie '
+                          'bleiben nur erhalten, wenn du dich danach auf '
+                          'einem Gerät anmeldest, auf dem du noch '
+                          'eingeloggt warst.',
+                        ),
                   style: TextStyle(height: 1.4, color: colors.muted),
                 ),
                 const SizedBox(height: 16),
@@ -112,7 +119,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                     enabled: !_busy,
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
-                    decoration: inputDecoration(context, hint: 'E-Mail'),
+                    decoration: inputDecoration(context, hint: tr('E-Mail')),
                   )
                 else ...[
                   TextField(
@@ -132,7 +139,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                     autofillHints: const [AutofillHints.newPassword],
                     decoration: inputDecoration(
                       context,
-                      hint: 'Neues Passwort, mindestens 12 Zeichen',
+                      hint: tr('Neues Passwort, mindestens 12 Zeichen'),
                     ),
                   ),
                 ],
@@ -152,12 +159,14 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                       borderRadius: BorderRadius.circular(radiusControl),
                     ),
                   ),
-                  child: Text(_codeSent ? 'Passwort ändern' : 'Code anfordern'),
+                  child: Text(
+                    _codeSent ? tr('Passwort ändern') : tr('Code anfordern'),
+                  ),
                 ),
                 if (_codeSent)
                   TextButton(
                     onPressed: _busy ? null : _requestCode,
-                    child: const Text('Code erneut senden'),
+                    child: Text(tr('Code erneut senden')),
                   ),
               ],
             ),

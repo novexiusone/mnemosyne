@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/input_decoration.dart';
@@ -125,7 +126,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             child: Semantics(
               liveRegion: true,
               child: Text(
-                'Die Bewertung konnte nicht gespeichert werden.',
+                tr('Die Bewertung konnte nicht gespeichert werden.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colors.danger),
               ),
@@ -150,7 +151,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            child: const Text('Antwort zeigen'),
+            child: Text(tr('Antwort zeigen')),
           ),
       ],
     ),
@@ -178,12 +179,12 @@ class _SessionHeader extends StatelessWidget {
             children: [
               IconButton(
                 onPressed: onClose,
-                tooltip: 'Sitzung beenden',
+                tooltip: tr('Sitzung beenden'),
                 icon: const Icon(Icons.close),
               ),
               Expanded(
                 child: Text(
-                  session.current?.deckName ?? 'Lernen',
+                  session.current?.deckName ?? tr('Lernen'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -192,15 +193,19 @@ class _SessionHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              _Count(count((state) => state == 0), 'Neu', colors.accent),
+              _Count(count((state) => state == 0), tr('Neu'), colors.accent),
               const SizedBox(width: 12),
               _Count(
                 count((state) => state == 1 || state == 3),
-                'Lernen',
+                tr('Lernen'),
                 colors.danger,
               ),
               const SizedBox(width: 12),
-              _Count(count((state) => state == 2), 'Fällig', colors.success),
+              _Count(
+                count((state) => state == 2),
+                tr('Fällig'),
+                colors.success,
+              ),
             ],
           ),
           Padding(
@@ -216,7 +221,7 @@ class _SessionHeader extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                     color: colors.accent,
                     backgroundColor: colors.track,
-                    semanticsLabel: 'Fortschritt der Sitzung',
+                    semanticsLabel: tr('Fortschritt der Sitzung'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -351,7 +356,7 @@ class _ReviewCard extends StatelessWidget {
                                 onSubmitted: (_) => onReveal(),
                                 decoration: inputDecoration(
                                   context,
-                                  hint: 'Antwort',
+                                  hint: tr('Antwort'),
                                 ),
                               ),
                             ],
@@ -404,16 +409,19 @@ class _CardBadges extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = MnemosyneColors.of(context);
     final (label, tone) = switch (card.scheduling.state) {
-      0 => ('Neu', colors.accent),
-      2 => ('Fällig', colors.success),
-      _ => ('Lernen', colors.danger),
+      0 => (tr('Neu'), colors.accent),
+      2 => (tr('Fällig'), colors.success),
+      _ => (tr('Lernen'), colors.danger),
     };
     return Row(
       children: [
         _Badge(label, tone),
         if (card.kind == CardKind.cloze) ...[
           const SizedBox(width: 6),
-          _Badge('Lücke c${card.clozeIndex}', colors.muted),
+          _Badge(
+            tr('Lücke c{index}', {'index': card.clozeIndex}),
+            colors.muted,
+          ),
         ],
       ],
     );
@@ -459,14 +467,18 @@ class _TypedResult extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            correct ? 'Richtig' : 'Noch nicht richtig',
+            correct ? tr('Richtig') : tr('Noch nicht richtig'),
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: correct ? colors.success : colors.danger,
             ),
           ),
           const SizedBox(height: 4),
-          Text('Richtige Antwort: ${answer.replaceAll('|', ' oder ')}'),
+          Text(
+            tr('Richtige Antwort: {answer}', {
+              'answer': answer.replaceAll('|', ' ${tr('oder')} '),
+            }),
+          ),
         ],
       ),
     );
@@ -501,9 +513,9 @@ class _CardText extends StatelessWidget {
           ? Image.network(
               uri.toString(),
               semanticLabel: alt,
-              errorBuilder: (_, _, _) => Text(alt ?? 'Bild', style: base),
+              errorBuilder: (_, _, _) => Text(alt ?? tr('Bild'), style: base),
             )
-          : Text(alt ?? 'Bild', style: base),
+          : Text(alt ?? tr('Bild'), style: base),
     );
   }
 }
@@ -534,7 +546,7 @@ class _HintRevealState extends State<_HintReveal> {
       child: TextButton.icon(
         onPressed: () => setState(() => _open = true),
         icon: const Icon(Icons.lightbulb_outline, size: 18),
-        label: const Text('Hinweis'),
+        label: Text(tr('Hinweis')),
       ),
     );
   }

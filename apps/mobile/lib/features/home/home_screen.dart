@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import 'activity_heatmap.dart';
@@ -143,14 +144,14 @@ class _LoadError extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Übersicht konnte nicht geladen werden.',
+              tr('Übersicht konnte nicht geladen werden.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.muted),
             ),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: onRetry,
-              child: const Text('Erneut versuchen'),
+              child: Text(tr('Erneut versuchen')),
             ),
           ],
         ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/surface.dart';
@@ -70,7 +71,7 @@ class ActivityHeatmap extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Aktivität',
+                tr('Aktivität'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -79,7 +80,13 @@ class ActivityHeatmap extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '$total ${total == 1 ? 'Wiederholung' : 'Wiederholungen'} in $weeks Wochen',
+                tr('{total} {unit} in {weeks} Wochen', {
+                  'total': total,
+                  'unit': tr(
+                    total == 1 ? tr('Wiederholung') : tr('Wiederholungen'),
+                  ),
+                  'weeks': weeks,
+                }),
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -88,9 +95,14 @@ class ActivityHeatmap extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Semantics(
-                label:
-                    'Aktivität der letzten $weeks Wochen: $total Reviews, '
-                    '${counts.where((count) => count > 0).length} Lerntage',
+                label: tr(
+                  'Aktivität der letzten {weeks} Wochen: {total} Wiederholungen, {days} Lerntage',
+                  {
+                    'weeks': weeks,
+                    'total': total,
+                    'days': counts.where((count) => count > 0).length,
+                  },
+                ),
                 excludeSemantics: true,
                 child: SizedBox(
                   height: cell * 7 + _gap * 6,
@@ -130,7 +142,7 @@ class _Legend extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text('Weniger', style: style),
+          Text(tr('Weniger'), style: style),
           const SizedBox(width: 6),
           for (final color in levels)
             Container(
@@ -143,7 +155,7 @@ class _Legend extends StatelessWidget {
               ),
             ),
           const SizedBox(width: 6),
-          Text('Mehr', style: style),
+          Text(tr('Mehr'), style: style),
         ],
       ),
     );
@@ -168,7 +180,7 @@ class _HeatmapPainter extends CustomPainter {
     for (final MapEntry(key: row, value: label) in _weekdayLabels.entries) {
       final text = TextPainter(
         text: TextSpan(
-          text: label,
+          text: tr(label),
           style: TextStyle(fontSize: 10, color: labelColor),
         ),
         textDirection: TextDirection.ltr,

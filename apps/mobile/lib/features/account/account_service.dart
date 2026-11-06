@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../app/i18n.dart';
 import '../../mnemosyne_backend.dart';
 
 const _deviceName = 'Mnemosyne Android';
@@ -144,30 +145,39 @@ class AccountService {
 /// A German sentence for the login form; unknown server errors keep the
 /// server's own message.
 String accountErrorMessage(Object error) => switch (error) {
-  ValidationException(code: 'INVALID_API_URL') =>
+  ValidationException(code: 'INVALID_API_URL') => tr(
     'Außerhalb deines Netzwerks braucht der Server eine HTTPS-Adresse.',
-  ValidationException(code: 'INVALID_EMAIL') =>
+  ),
+  ValidationException(code: 'INVALID_EMAIL') => tr(
     'Bitte gib eine gültige E-Mail-Adresse ein.',
-  ValidationException(code: 'INVALID_PASSWORD') =>
+  ),
+  ValidationException(code: 'INVALID_PASSWORD') => tr(
     'Das Passwort braucht 12 bis 128 Zeichen.',
+  ),
   ApiException(code: 'UNAUTHORIZED') ||
-  ApiException(statusCode: 401) => 'E-Mail oder Passwort ist falsch.',
-  ApiException(code: 'EMAIL_NOT_VERIFIED') =>
+  ApiException(statusCode: 401) => tr('E-Mail oder Passwort ist falsch.'),
+  ApiException(code: 'EMAIL_NOT_VERIFIED') => tr(
     'Bitte bestätige zuerst deine E-Mail-Adresse.',
-  ApiException(code: 'EMAIL_ALREADY_REGISTERED') =>
+  ),
+  ApiException(code: 'EMAIL_ALREADY_REGISTERED') => tr(
     'Für diese E-Mail gibt es schon ein Konto.',
-  ApiException(code: 'RATE_LIMITED') =>
+  ),
+  ApiException(code: 'RATE_LIMITED') => tr(
     'Zu viele Versuche. Bitte warte einen Moment.',
-  ApiException(statusCode: 404) =>
+  ),
+  ApiException(statusCode: 404) => tr(
     'Unter dieser Adresse läuft kein Mnemosyne-Server.',
-  EncryptionException(code: 'CONTENT_KEY_LOST') =>
+  ),
+  EncryptionException(code: 'CONTENT_KEY_LOST') => tr(
     'Deine synchronisierten Daten lassen sich nicht mehr öffnen: Das Passwort '
-        'wurde zurückgesetzt und kein Gerät hat den Schlüssel noch.',
-  BackendException(:final message) => message,
+    'wurde zurückgesetzt und kein Gerät hat den Schlüssel noch.',
+  ),
+  // Backend messages are English, so German readers get the general sentence.
+  BackendException(:final message) when appLanguage.value == 'en' => message,
   SocketException() ||
   TimeoutException() ||
   http.ClientException() ||
-  HandshakeException() => 'Der Server ist nicht erreichbar.',
-  FormatException() => 'Unter dieser Adresse läuft kein Mnemosyne-Server.',
-  _ => 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
+  HandshakeException() => tr('Der Server ist nicht erreichbar.'),
+  FormatException() => tr('Unter dieser Adresse läuft kein Mnemosyne-Server.'),
+  _ => tr('Das hat nicht geklappt. Bitte versuch es noch einmal.'),
 };

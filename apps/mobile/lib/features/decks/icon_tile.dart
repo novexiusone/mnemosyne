@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import 'entity_icon.dart';
 import 'icon_picker_sheet.dart';
@@ -22,7 +23,7 @@ class IconTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = MnemosyneColors.of(context);
     return Tooltip(
-      message: 'Emoji oder Icon auswählen',
+      message: tr('Emoji oder Icon auswählen'),
       child: Material(
         color: colors.surface,
         borderRadius: BorderRadius.circular(radiusControl),

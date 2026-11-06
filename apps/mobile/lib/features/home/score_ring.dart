@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 
 /// The circular score gauge; fills up to [value] when it first appears.
@@ -17,7 +18,9 @@ class ScoreRing extends StatelessWidget {
     final target = (value ?? 0) / 100;
     final animate = !MediaQuery.disableAnimationsOf(context);
     return Semantics(
-      label: value == null ? 'Noch kein Score' : 'Score $value von 100',
+      label: value == null
+          ? tr('Noch kein Score')
+          : tr('Score {value} von 100', {'value': value!}),
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: 148,
@@ -49,7 +52,7 @@ class ScoreRing extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'von 100',
+                  tr('von 100'),
                   style: TextStyle(fontSize: 12, color: colors.muted),
                 ),
               ],

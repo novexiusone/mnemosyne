@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/i18n.dart';
 import 'deck_library.dart';
 
 import '../../app/theme.dart';
@@ -108,7 +109,7 @@ class _DeckFormState extends State<_DeckForm> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              widget.editing ? 'Deck bearbeiten' : 'Neues Deck',
+              widget.editing ? tr('Deck bearbeiten') : tr('Neues Deck'),
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 20),
@@ -128,10 +129,13 @@ class _DeckFormState extends State<_DeckForm> {
                     controller: _name,
                     autofocus: !widget.editing,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: inputDecoration(context, hint: 'z. B. Biologie')
-                        .copyWith(
+                    decoration:
+                        inputDecoration(
+                          context,
+                          hint: tr('z. B. Biologie'),
+                        ).copyWith(
                           errorText: _nameMissing
-                              ? 'Bitte gib einen Namen ein.'
+                              ? tr('Bitte gib einen Namen ein.')
                               : null,
                         ),
                     onChanged: (_) {
@@ -142,17 +146,17 @@ class _DeckFormState extends State<_DeckForm> {
               ],
             ),
             const SizedBox(height: 16),
-            Text('Beschreibung', style: labelStyle),
+            Text(tr('Beschreibung'), style: labelStyle),
             const SizedBox(height: 8),
             TextField(
               controller: _description,
               minLines: 2,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
-              decoration: inputDecoration(context, hint: 'Optional'),
+              decoration: inputDecoration(context, hint: tr('Optional')),
             ),
             const SizedBox(height: 16),
-            Text('Neue Karten pro Tag', style: labelStyle),
+            Text(tr('Neue Karten pro Tag'), style: labelStyle),
             const SizedBox(height: 8),
             TextField(
               controller: _newCards,
@@ -162,17 +166,14 @@ class _DeckFormState extends State<_DeckForm> {
             ),
             if (widget.folders.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('Ordner', style: labelStyle),
+              Text(tr('Ordner'), style: labelStyle),
               const SizedBox(height: 8),
               DropdownButtonFormField<String?>(
                 initialValue: _folderId,
                 decoration: inputDecoration(context),
                 dropdownColor: colors.surface,
                 items: [
-                  const DropdownMenuItem(
-                    value: null,
-                    child: Text('Kein Ordner'),
-                  ),
+                  DropdownMenuItem(value: null, child: Text(tr('Kein Ordner'))),
                   for (final folder in widget.folders)
                     DropdownMenuItem(
                       value: folder.id,
@@ -195,7 +196,9 @@ class _DeckFormState extends State<_DeckForm> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: Text(widget.editing ? 'Speichern' : 'Deck anlegen'),
+              child: Text(
+                widget.editing ? tr('Speichern') : tr('Deck anlegen'),
+              ),
             ),
           ],
         ),

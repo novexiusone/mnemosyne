@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import 'entity_icon.dart';
@@ -37,9 +38,9 @@ class LibraryHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          title('Neu', colors.accent),
-          title('Lernen', colors.danger),
-          title('Fällig', colors.success),
+          title(tr('Neu'), colors.accent),
+          title(tr('Lernen'), colors.danger),
+          title(tr('Fällig'), colors.success),
         ],
       ),
     );
@@ -116,7 +117,7 @@ class LibraryRowTile extends StatelessWidget {
                 kind: kind,
                 onChanged: onIconChanged,
               ),
-              tooltip: 'Emoji oder Icon auswählen',
+              tooltip: tr('Emoji oder Icon auswählen'),
               visualDensity: VisualDensity.compact,
               icon: EntityIcon(icon: icon, kind: kind),
             ),
@@ -144,7 +145,7 @@ class LibraryRowTile extends StatelessWidget {
                           Icons.star_rounded,
                           size: 14,
                           color: colors.warning,
-                          semanticLabel: 'Favorit',
+                          semanticLabel: tr('Favorit'),
                         ),
                       ],
                     ],
@@ -157,14 +158,14 @@ class LibraryRowTile extends StatelessWidget {
                 ],
               ),
             ),
-            _Count(newCount, colors.accent, 'neu'),
-            _Count(learningCount, colors.danger, 'lernen'),
-            _Count(dueCount, colors.success, 'fällig'),
+            _Count(newCount, colors.accent, tr('neu')),
+            _Count(learningCount, colors.danger, tr('lernen')),
+            _Count(dueCount, colors.success, tr('fällig')),
             SizedBox(
               width: _menuWidth,
               child: IconButton(
                 onPressed: onMenu,
-                tooltip: 'Aktionen für $name',
+                tooltip: tr('Aktionen für {name}', {'name': name}),
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.more_vert, size: 18, color: colors.muted),
               ),
@@ -191,7 +192,7 @@ class _Count extends StatelessWidget {
       child: Text(
         '$value',
         textAlign: TextAlign.center,
-        semanticsLabel: '$value $label',
+        semanticsLabel: '$value ${tr(label)}',
         style: TextStyle(
           fontSize: 14,
           fontWeight: value == 0 ? FontWeight.w400 : FontWeight.w600,
@@ -206,5 +207,5 @@ class _Count extends StatelessWidget {
 /// The cards in [decks], worded for the line under a name.
 String cardCountLabel(Iterable<Deck> decks) {
   final count = decks.fold(0, (sum, deck) => sum + deck.totalCount);
-  return '$count ${count == 1 ? 'Karte' : 'Karten'}';
+  return '$count ${tr(count == 1 ? 'Karte' : 'Karten')}';
 }

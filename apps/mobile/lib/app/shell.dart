@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'i18n.dart';
 import '../features/create/create_card_screen.dart';
 import '../features/decks/decks_screen.dart';
 import '../features/home/home_screen.dart';
@@ -123,7 +124,7 @@ class _AppShellState extends State<AppShell> {
       onCreated: _syncSoon,
       onOpenDecks: () => setState(() => _index = 1),
     ),
-    _ => _ComingSoon(title: _destinations[_index].label),
+    _ => _ComingSoon(title: tr(_destinations[_index].label)),
   };
 
   @override
@@ -143,7 +144,7 @@ class _AppShellState extends State<AppShell> {
               NavigationDestination(
                 icon: Icon(destination.icon),
                 selectedIcon: Icon(destination.selected),
-                label: destination.label,
+                label: tr(destination.label),
               ),
           ],
         ),
@@ -169,7 +170,7 @@ class _ComingSoon extends StatelessWidget {
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
-          Text('Kommt bald.', style: TextStyle(color: colors.muted)),
+          Text(tr('Kommt bald.'), style: TextStyle(color: colors.muted)),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../widgets/surface.dart';
 import 'home_data.dart';
@@ -29,7 +30,7 @@ class TodayCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Heute fällig',
+                      tr('Heute fällig'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
@@ -55,8 +56,10 @@ class TodayCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             open == 0
-                                ? 'Karten'
-                                : 'Karten · ca. ${data.minutes} Min.',
+                                ? tr('Karten')
+                                : tr('Karten · ca. {minutes} Min.', {
+                                    'minutes': data.minutes,
+                                  }),
                             style: TextStyle(fontSize: 14, color: colors.muted),
                           ),
                         ),
@@ -65,16 +68,20 @@ class TodayCard extends StatelessWidget {
                   ],
                 ),
               ),
-              _Count(label: 'Neu', value: data.newCount, tone: colors.accent),
+              _Count(
+                label: tr('Neu'),
+                value: data.newCount,
+                tone: colors.accent,
+              ),
               const SizedBox(width: 14),
               _Count(
-                label: 'Lernen',
+                label: tr('Lernen'),
                 value: data.learningCount,
                 tone: colors.danger,
               ),
               const SizedBox(width: 14),
               _Count(
-                label: 'Fällig',
+                label: tr('Fällig'),
                 value: data.dueCount,
                 tone: colors.success,
               ),
@@ -85,12 +92,15 @@ class TodayCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Heute erledigt',
+                  tr('Heute erledigt'),
                   style: TextStyle(fontSize: 13, color: colors.muted),
                 ),
               ),
               Text(
-                '${data.doneToday} von ${data.goal}',
+                tr('{done} von {goal}', {
+                  'done': data.doneToday,
+                  'goal': data.goal,
+                }),
                 style: const TextStyle(fontSize: 13, fontFeatures: _tabular),
               ),
             ],
@@ -102,7 +112,7 @@ class TodayCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             color: colors.accent,
             backgroundColor: colors.track,
-            semanticsLabel: 'Tagesfortschritt',
+            semanticsLabel: tr('Tagesfortschritt'),
           ),
           const SizedBox(height: 14),
           FilledButton(
@@ -120,7 +130,7 @@ class TodayCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(open == 0 ? 'Alles erledigt' : 'Lernen starten'),
+                Text(open == 0 ? tr('Alles erledigt') : tr('Lernen starten')),
                 if (open > 0) ...[
                   const SizedBox(width: 10),
                   Container(

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../features/account/account_service.dart';
@@ -7,6 +9,7 @@ import '../features/settings/settings_controller.dart';
 import '../features/sync/sync_controller.dart';
 import '../mnemosyne_backend.dart';
 import 'shell.dart';
+import 'i18n.dart';
 import 'theme.dart';
 
 /// An open backend together with who is signed in; [email] is null offline.
@@ -40,6 +43,9 @@ class _MnemosyneAppState extends State<MnemosyneApp> {
   @override
   void initState() {
     super.initState();
+    // Until a language is saved, the device decides.
+    final device = PlatformDispatcher.instance.locale.languageCode;
+    appLanguage.value = device == 'de' ? 'de' : 'en';
     _restore();
   }
 
@@ -69,10 +75,13 @@ class _MnemosyneAppState extends State<MnemosyneApp> {
       await _connections.clear();
       return;
     }
-    final settings = SettingsController(
-      backend.local,
-      await backend.local.getSettings(),
-    );
+    var stored = await backend.local.getSettings();
+    if (!await backend.local.hasLanguageSetting()) {
+      stored = await backend.local.updateSettings(
+        stored.copyWith(language: appLanguage.value),
+      );
+    }
+    final settings = SettingsController(backend.local, stored);
     final sync = switch (backend.sync) {
       final service? => SyncController(service),
       null => null,
@@ -133,7 +142,9 @@ class _MnemosyneAppState extends State<MnemosyneApp> {
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: session.settings.themeMode,
+        // A new language has to reach screens that keep their built text.
         home: AppShell(
+          key: ValueKey(session.settings.settings.language),
           backend: session.backend,
           settings: session.settings,
           accountEmail: session.email,

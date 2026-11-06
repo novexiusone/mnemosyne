@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/surface.dart';
@@ -41,16 +42,20 @@ class SessionSummary extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            reviewed > 0 ? 'Für heute geschafft' : 'Alles erledigt',
+            reviewed > 0 ? tr('Für heute geschafft') : tr('Alles erledigt'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           Text(
             reviewed > 0
-                ? 'Deine nächsten Karten erscheinen, sobald sie fällig sind.'
-                : 'Gerade sind keine Karten fällig. Vielleicht ist auch das '
-                      'Tageslimit für neue Karten erreicht.',
+                ? tr(
+                    'Deine nächsten Karten erscheinen, sobald sie fällig sind.',
+                  )
+                : tr(
+                    'Gerade sind keine Karten fällig. Vielleicht ist auch das '
+                    'Tageslimit für neue Karten erreicht.',
+                  ),
             textAlign: TextAlign.center,
             style: TextStyle(height: 1.4, color: colors.muted),
           ),
@@ -96,12 +101,9 @@ class SessionSummary extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 20),
-          FilledButton(onPressed: onClose, child: const Text('Fertig')),
+          FilledButton(onPressed: onClose, child: Text(tr('Fertig'))),
           const SizedBox(height: 4),
-          TextButton(
-            onPressed: onCheckAgain,
-            child: const Text('Erneut prüfen'),
-          ),
+          TextButton(onPressed: onCheckAgain, child: Text(tr('Erneut prüfen'))),
         ],
       ),
     );

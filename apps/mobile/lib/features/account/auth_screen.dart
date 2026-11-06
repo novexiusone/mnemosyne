@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../widgets/input_decoration.dart';
 import '../../widgets/surface.dart';
@@ -58,9 +59,9 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _submit() async {
     final server = parseServerUrl(_server.text);
     final error = server == null
-        ? 'Bitte gib die Adresse deines Servers ein.'
+        ? tr('Bitte gib die Adresse deines Servers ein.')
         : _mode == _Mode.register && _password.text != _repeat.text
-        ? 'Die Passwörter stimmen nicht überein.'
+        ? tr('Die Passwörter stimmen nicht überein.')
         : null;
     if (error != null) {
       setState(() => _error = error);
@@ -94,9 +95,10 @@ class _AuthScreenState extends State<AuthScreen> {
           setState(() {
             _mode = _Mode.signIn;
             _repeat.clear();
-            _notice =
-                'Fast geschafft: Bestätige den Link in deiner E-Mail und melde '
-                'dich dann an.';
+            _notice = tr(
+              'Fast geschafft: Bestätige den Link in deiner E-Mail und melde '
+              'dich dann an.',
+            );
           });
       }
     } catch (error) {
@@ -109,7 +111,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _forgotPassword() async {
     final server = parseServerUrl(_server.text);
     if (server == null) {
-      setState(() => _error = 'Bitte gib die Adresse deines Servers ein.');
+      setState(() => _error = tr('Bitte gib die Adresse deines Servers ein.'));
       return;
     }
     final changed = await Navigator.of(context).push<bool>(
@@ -125,7 +127,9 @@ class _AuthScreenState extends State<AuthScreen> {
       setState(() {
         _password.clear();
         _error = null;
-        _notice = 'Passwort geändert. Melde dich mit dem neuen Passwort an.';
+        _notice = tr(
+          'Passwort geändert. Melde dich mit dem neuen Passwort an.',
+        );
       });
     }
   }
@@ -153,14 +157,14 @@ class _AuthScreenState extends State<AuthScreen> {
                         children: [
                           SegmentedButton<_Mode>(
                             showSelectedIcon: false,
-                            segments: const [
+                            segments: [
                               ButtonSegment(
                                 value: _Mode.signIn,
-                                label: Text('Anmelden'),
+                                label: Text(tr('Anmelden')),
                               ),
                               ButtonSegment(
                                 value: _Mode.register,
-                                label: Text('Registrieren'),
+                                label: Text(tr('Registrieren')),
                               ),
                             ],
                             selected: {_mode},
@@ -182,7 +186,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          _Label('E-Mail'),
+                          _Label(tr('E-Mail')),
                           TextField(
                             controller: _email,
                             enabled: !_busy,
@@ -196,7 +200,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          _Label('Passwort'),
+                          _Label(tr('Passwort')),
                           TextField(
                             controller: _password,
                             enabled: !_busy,
@@ -216,15 +220,15 @@ class _AuthScreenState extends State<AuthScreen> {
                                 inputDecoration(
                                   context,
                                   hint: registering
-                                      ? 'Mindestens 12 Zeichen'
+                                      ? tr('Mindestens 12 Zeichen')
                                       : null,
                                 ).copyWith(
                                   suffixIcon: IconButton(
                                     onPressed: () =>
                                         setState(() => _obscured = !_obscured),
                                     tooltip: _obscured
-                                        ? 'Passwort zeigen'
-                                        : 'Passwort verbergen',
+                                        ? tr('Passwort zeigen')
+                                        : tr('Passwort verbergen'),
                                     icon: Icon(
                                       _obscured
                                           ? Icons.visibility_outlined
@@ -235,7 +239,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           if (registering) ...[
                             const SizedBox(height: 14),
-                            _Label('Passwort wiederholen'),
+                            _Label(tr('Passwort wiederholen')),
                             TextField(
                               controller: _repeat,
                               enabled: !_busy,
@@ -280,15 +284,15 @@ class _AuthScreenState extends State<AuthScreen> {
                                   )
                                 : Text(
                                     registering
-                                        ? 'Konto erstellen'
-                                        : 'Anmelden',
+                                        ? tr('Konto erstellen')
+                                        : tr('Anmelden'),
                                   ),
                           ),
                           if (!registering) ...[
                             const SizedBox(height: 4),
                             TextButton(
                               onPressed: _busy ? null : _forgotPassword,
-                              child: const Text('Passwort vergessen?'),
+                              child: Text(tr('Passwort vergessen?')),
                             ),
                           ],
                         ],
@@ -309,12 +313,14 @@ class _AuthScreenState extends State<AuthScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      child: const Text('Offline nutzen'),
+                      child: Text(tr('Offline nutzen')),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Ohne Konto bleiben deine Karten nur auf diesem Gerät. '
-                      'Anmelden kannst du dich später in den Einstellungen.',
+                      tr(
+                        'Ohne Konto bleiben deine Karten nur auf diesem Gerät. '
+                        'Anmelden kannst du dich später in den Einstellungen.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
@@ -355,8 +361,8 @@ class _Welcome extends StatelessWidget {
             child: Icon(Icons.layers, color: colors.onAccent),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Willkommen bei Mnemosyne',
+          Text(
+            tr('Willkommen bei Mnemosyne'),
             style: TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w600,
@@ -366,8 +372,10 @@ class _Welcome extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Melde dich an, um deine Karten mit deinen anderen Geräten zu '
-            'synchronisieren.',
+            tr(
+              'Melde dich an, um deine Karten mit deinen anderen Geräten zu '
+              'synchronisieren.',
+            ),
             style: TextStyle(fontSize: 15, height: 1.4, color: colors.muted),
           ),
         ],

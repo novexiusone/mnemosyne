@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/input_decoration.dart';
@@ -76,9 +77,9 @@ class _DecksScreenState extends State<DecksScreen> {
       widget.onChanged?.call();
     } on BackendException {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Das hat nicht geklappt.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(tr('Das hat nicht geklappt.'))));
       }
     }
     await _reload();
@@ -189,7 +190,7 @@ class _DecksScreenState extends State<DecksScreen> {
           return Center(
             child: OutlinedButton(
               onPressed: _reload,
-              child: const Text('Decks erneut laden'),
+              child: Text(tr('Decks erneut laden')),
             ),
           );
         }
@@ -284,7 +285,12 @@ class DecksView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${decks.length} ${decks.length == 1 ? 'Deck' : 'Decks'} · $open fällig',
+                      tr('{decks} · {open} fällig', {
+                        'decks': decks.length == 1
+                            ? tr('1 Deck')
+                            : tr('{count} Decks', {'count': decks.length}),
+                        'open': open,
+                      }),
                       style: TextStyle(fontSize: 13, color: colors.muted),
                     ),
                     const SizedBox(height: 2),
@@ -302,14 +308,14 @@ class DecksView extends StatelessWidget {
               ),
               IconButton.outlined(
                 onPressed: onCreateFolder,
-                tooltip: 'Neuer Ordner',
+                tooltip: tr('Neuer Ordner'),
                 icon: const Icon(Icons.create_new_folder_outlined),
                 style: IconButton.styleFrom(fixedSize: const Size.square(44)),
               ),
               const SizedBox(width: 8),
               IconButton.filled(
                 onPressed: onCreate,
-                tooltip: 'Neues Deck',
+                tooltip: tr('Neues Deck'),
                 icon: const Icon(Icons.add),
                 style: IconButton.styleFrom(fixedSize: const Size.square(44)),
               ),
@@ -323,7 +329,7 @@ class DecksView extends StatelessWidget {
             textInputAction: TextInputAction.search,
             decoration: inputDecoration(
               context,
-              hint: 'Decks und Ordner suchen',
+              hint: tr('Decks und Ordner suchen'),
             ).copyWith(prefixIcon: Icon(Icons.search, color: colors.muted)),
           ),
           const SizedBox(height: 14),
@@ -334,7 +340,7 @@ class DecksView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 32),
             child: Text(
-              'Nichts passt zu „$query“.',
+              tr('Nichts passt zu „{query}“.', {'query': query}),
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.muted),
             ),
@@ -405,13 +411,13 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(Icons.layers_outlined, size: 40, color: colors.muted),
           const SizedBox(height: 12),
-          const Text(
-            'Noch keine Decks',
+          Text(
+            tr('Noch keine Decks'),
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
-            'Leg dein erstes Deck an und füge Karten hinzu.',
+            tr('Leg dein erstes Deck an und füge Karten hinzu.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: colors.muted),
           ),
@@ -419,7 +425,7 @@ class _EmptyState extends StatelessWidget {
           FilledButton.icon(
             onPressed: onCreate,
             icon: const Icon(Icons.add),
-            label: const Text('Neues Deck'),
+            label: Text(tr('Neues Deck')),
           ),
         ],
       ),

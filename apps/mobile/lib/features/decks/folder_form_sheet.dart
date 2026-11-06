@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/input_decoration.dart';
@@ -83,7 +84,7 @@ class _FolderFormState extends State<_FolderForm> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              editing == null ? 'Neuer Ordner' : 'Ordner bearbeiten',
+              editing == null ? tr('Neuer Ordner') : tr('Ordner bearbeiten'),
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 20),
@@ -103,7 +104,7 @@ class _FolderFormState extends State<_FolderForm> {
                     textCapitalization: TextCapitalization.sentences,
                     decoration: inputDecoration(context, hint: 'Name').copyWith(
                       errorText: _nameMissing
-                          ? 'Bitte gib einen Namen ein.'
+                          ? tr('Bitte gib einen Namen ein.')
                           : null,
                     ),
                     onChanged: (_) {
@@ -115,8 +116,8 @@ class _FolderFormState extends State<_FolderForm> {
             ),
             if (places.isNotEmpty) ...[
               const SizedBox(height: 16),
-              const Text(
-                'Liegt in',
+              Text(
+                tr('Liegt in'),
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 8),
@@ -126,9 +127,9 @@ class _FolderFormState extends State<_FolderForm> {
                 decoration: inputDecoration(context),
                 dropdownColor: colors.surface,
                 items: [
-                  const DropdownMenuItem(
+                  DropdownMenuItem(
                     value: null,
-                    child: Text('Oberste Ebene'),
+                    child: Text(tr('Oberste Ebene')),
                   ),
                   for (final item in places)
                     DropdownMenuItem(
@@ -155,7 +156,9 @@ class _FolderFormState extends State<_FolderForm> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: Text(editing == null ? 'Ordner anlegen' : 'Speichern'),
+              child: Text(
+                editing == null ? tr('Ordner anlegen') : tr('Speichern'),
+              ),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/input_decoration.dart';
@@ -33,8 +34,8 @@ class SettingsScreen extends StatelessWidget {
       await controller.update(next);
     } on BackendException {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Einstellungen konnten nicht gespeichert werden.'),
+        SnackBar(
+          content: Text(tr('Einstellungen konnten nicht gespeichert werden.')),
         ),
       );
     }
@@ -45,7 +46,7 @@ class SettingsScreen extends StatelessWidget {
     final colors = MnemosyneColors.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Einstellungen'),
+        title: Text(tr('Einstellungen')),
         backgroundColor: colors.page,
         surfaceTintColor: Colors.transparent,
       ),
@@ -63,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _Group(
-                title: 'Lernen & FSRS',
+                title: tr('Lernen & FSRS'),
                 children: [
                   _NewCardsField(
                     value: settings.newCardsPerDay,
@@ -83,16 +84,31 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _Group(
-                title: 'Darstellung',
+                title: tr('Darstellung'),
                 children: [
                   _Field(
-                    label: 'Farbschema',
+                    label: tr('Sprache'),
                     child: SegmentedButton<String>(
                       showSelectedIcon: false,
-                      segments: const [
+                      segments: [
+                        ButtonSegment(value: 'de', label: Text(tr('Deutsch'))),
+                        ButtonSegment(value: 'en', label: Text(tr('Englisch'))),
+                      ],
+                      selected: {settings.language},
+                      onSelectionChanged: (selection) => _save(
+                        context,
+                        settings.copyWith(language: selection.single),
+                      ),
+                    ),
+                  ),
+                  _Field(
+                    label: tr('Farbschema'),
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: [
                         ButtonSegment(value: 'system', label: Text('System')),
-                        ButtonSegment(value: 'light', label: Text('Hell')),
-                        ButtonSegment(value: 'dark', label: Text('Dunkel')),
+                        ButtonSegment(value: 'light', label: Text(tr('Hell'))),
+                        ButtonSegment(value: 'dark', label: Text(tr('Dunkel'))),
                       ],
                       selected: {
                         switch (controller.themeMode) {
@@ -134,19 +150,21 @@ class _AccountGroup extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: colors.background,
-        title: const Text('Abmelden?'),
-        content: const Text(
-          'Deine Karten bleiben auf diesem Gerät. Zum Synchronisieren meldest '
-          'du dich wieder an.',
+        title: Text(tr('Abmelden?')),
+        content: Text(
+          tr(
+            'Deine Karten bleiben auf diesem Gerät. Zum Synchronisieren meldest '
+            'du dich wieder an.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Abbrechen'),
+            child: Text(tr('Abbrechen')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Abmelden'),
+            child: Text(tr('Abmelden')),
           ),
         ],
       ),
@@ -159,13 +177,15 @@ class _AccountGroup extends StatelessWidget {
     final colors = MnemosyneColors.of(context);
     final email = this.email;
     return _Group(
-      title: 'Konto',
+      title: tr('Konto'),
       children: [
         Text(
           email == null
-              ? 'Offline-Modus: Deine Karten sind nur auf diesem Gerät '
-                    'gespeichert.'
-              : 'Angemeldet als $email',
+              ? tr(
+                  'Offline-Modus: Deine Karten sind nur auf diesem Gerät '
+                  'gespeichert.',
+                )
+              : tr('Angemeldet als {email}', {'email': email}),
           style: TextStyle(fontSize: 14, height: 1.4, color: colors.muted),
         ),
         if (sync case final sync?) SyncSettings(controller: sync),
@@ -180,7 +200,7 @@ class _AccountGroup extends StatelessWidget {
             ),
           ),
           child: Text(
-            email == null ? 'Anmelden oder registrieren' : 'Abmelden',
+            email == null ? tr('Anmelden oder registrieren') : tr('Abmelden'),
           ),
         ),
       ],
@@ -286,9 +306,10 @@ class _NewCardsFieldState extends State<_NewCardsField> {
   @override
   Widget build(BuildContext context) {
     return _Field(
-      label: 'Neue Karten pro Tag',
-      description:
-          'Standard für neue Decks. Das Limit kann pro Deck abweichen.',
+      label: tr('Neue Karten pro Tag'),
+      description: tr(
+        'Standard für neue Decks. Das Limit kann pro Deck abweichen.',
+      ),
       child: TextField(
         controller: _text,
         focusNode: _focus,
@@ -318,9 +339,10 @@ class _RetentionSliderState extends State<_RetentionSlider> {
   Widget build(BuildContext context) {
     final percent = ((_dragging ?? widget.value) * 100).round();
     return _Field(
-      label: 'Ziel-Retention: $percent %',
-      description:
-          'Höhere Werte verbessern die Erinnerung, erzeugen aber mehr Reviews.',
+      label: tr('Ziel-Retention: {percent} %', {'percent': percent}),
+      description: tr(
+        'Höhere Werte verbessern die Erinnerung, erzeugen aber mehr Wiederholungen.',
+      ),
       child: Slider(
         value: percent.toDouble(),
         min: 50,

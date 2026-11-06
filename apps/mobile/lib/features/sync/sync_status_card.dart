@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../widgets/surface.dart';
 import 'conflicts_screen.dart';
@@ -29,15 +30,15 @@ class SyncNotice extends StatelessWidget {
         final failed = controller.showsFailure;
         final (title, body, action, onPressed) = switch (controller.phase) {
           SyncPhase.failed when failed => (
-            'Synchronisierung fehlgeschlagen',
+            tr('Synchronisierung fehlgeschlagen'),
             syncErrorMessage(controller.error!),
-            'Erneut versuchen',
+            tr('Erneut versuchen'),
             controller.synchronize,
           ),
           _ when controller.conflicts > 0 => (
-            '${controller.conflicts} Konflikte',
-            'Einige Änderungen kollidieren mit einem anderen Gerät.',
-            'Ansehen',
+            tr('{count} Konflikte', {'count': controller.conflicts}),
+            tr('Einige Änderungen kollidieren mit einem anderen Gerät.'),
+            tr('Ansehen'),
             () => openConflicts(context, controller),
           ),
           _ => (null, null, null, null),
@@ -70,7 +71,7 @@ class SyncNotice extends StatelessWidget {
                     if (failed)
                       IconButton(
                         onPressed: controller.dismissFailure,
-                        tooltip: 'Ausblenden',
+                        tooltip: tr('Ausblenden'),
                         icon: const Icon(Icons.close, size: 20),
                         visualDensity: VisualDensity.compact,
                       ),
@@ -113,11 +114,13 @@ class SyncSettings extends StatelessWidget {
         final phase = controller.phase;
         final lastSynced = controller.lastSynced;
         final status = switch (phase) {
-          SyncPhase.syncing => 'Synchronisiert …',
+          SyncPhase.syncing => tr('Synchronisiert …'),
           SyncPhase.failed => syncErrorMessage(controller.error!),
-          SyncPhase.idle when lastSynced != null =>
-            'Synchronisiert ${formatSyncTime(lastSynced, DateTime.now())}',
-          SyncPhase.idle => 'Bereit',
+          SyncPhase.idle when lastSynced != null => tr(
+            'Synchronisiert {time}',
+            {'time': formatSyncTime(lastSynced, DateTime.now())},
+          ),
+          SyncPhase.idle => tr('Bereit'),
         };
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,12 +151,16 @@ class SyncSettings extends StatelessWidget {
                   ? null
                   : controller.synchronize,
               icon: const Icon(Icons.sync),
-              label: const Text('Jetzt synchronisieren'),
+              label: Text(tr('Jetzt synchronisieren')),
             ),
             if (controller.conflicts > 0)
               TextButton(
                 onPressed: () => openConflicts(context, controller),
-                child: Text('${controller.conflicts} Konflikte lösen'),
+                child: Text(
+                  tr('{count} Konflikte lösen', {
+                    'count': controller.conflicts,
+                  }),
+                ),
               ),
           ],
         );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/surface.dart';
@@ -54,7 +55,7 @@ class ScoreCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Dein Score',
+                  tr('Dein Score'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
@@ -76,7 +77,7 @@ class ScoreCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      level?.title ?? 'Noch kein Score',
+                      tr(level?.title ?? 'Noch kein Score'),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
@@ -86,7 +87,9 @@ class ScoreCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      level?.message ?? 'Lerne deine ersten Karten, dann erscheint hier dein Score.',
+                      tr(
+                        level?.message ?? 'Lerne deine ersten Karten, dann erscheint hier dein Score.',
+                      ),
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
@@ -102,12 +105,15 @@ class ScoreCard extends StatelessWidget {
             const SizedBox(height: 18),
             Row(
               children: [
-                _Tile(label: 'Gedächtnis', value: _percent(score.memory)),
-                const SizedBox(width: 8),
-                _Tile(label: 'Pünktlich', value: _percent(score.punctuality)),
+                _Tile(label: tr('Gedächtnis'), value: _percent(score.memory)),
                 const SizedBox(width: 8),
                 _Tile(
-                  label: 'Aktiv',
+                  label: tr('Pünktlich'),
+                  value: _percent(score.punctuality),
+                ),
+                const SizedBox(width: 8),
+                _Tile(
+                  label: tr('Aktiv'),
                   value: '${score.activeDays}',
                   suffix: '/${score.windowDays}',
                 ),
@@ -155,7 +161,7 @@ class _ChangeBadge extends StatelessWidget {
           Icon(icon, size: 14, color: foreground),
           const SizedBox(width: 4),
           Text(
-            '$text diese Woche',
+            tr('{change} diese Woche', {'change': text}),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,

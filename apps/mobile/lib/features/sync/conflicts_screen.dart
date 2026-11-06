@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/surface.dart';
@@ -22,7 +23,10 @@ String describePayload(String entityType, Map<String, Object?> payload) =>
       'deck' || 'deck_folder' => '${payload['name'] ?? ''}',
       'note' => '${payload['front'] ?? ''}',
       'setting' => '${payload['key']} = ${payload['value']}',
-      'card' => 'Fällig ${_date(payload['due'])}, ${payload['reps'] ?? 0} Wdh.',
+      'card' => tr('Fällig {date}, {reps} Wdh.', {
+        'date': _date(payload['due']),
+        'reps': payload['reps'] ?? 0,
+      }),
       _ => '',
     };
 
@@ -68,7 +72,7 @@ class _ConflictsScreenState extends State<ConflictsScreen> {
     final colors = MnemosyneColors.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Konflikte'),
+        title: Text(tr('Konflikte')),
         backgroundColor: colors.page,
         surfaceTintColor: Colors.transparent,
       ),
@@ -82,7 +86,7 @@ class _ConflictsScreenState extends State<ConflictsScreen> {
           if (conflicts.isEmpty) {
             return Center(
               child: Text(
-                'Keine Konflikte mehr.',
+                tr('Keine Konflikte mehr.'),
                 style: TextStyle(color: colors.muted),
               ),
             );
@@ -93,8 +97,10 @@ class _ConflictsScreenState extends State<ConflictsScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 14),
                 child: Text(
-                  'Diese Einträge wurden auf einem anderen Gerät ebenfalls '
-                  'geändert. Wähle, welche Version gilt.',
+                  tr(
+                    'Diese Einträge wurden auf einem anderen Gerät ebenfalls '
+                    'geändert. Wähle, welche Version gilt.',
+                  ),
                   style: TextStyle(height: 1.4, color: colors.muted),
                 ),
               ),
@@ -140,27 +146,27 @@ class _ConflictCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            _entityLabels[conflict.entityType] ?? conflict.entityType,
+            tr(_entityLabels[conflict.entityType] ?? conflict.entityType),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
-          version('Auf diesem Gerät', conflict.localPayload),
+          version(tr('Auf diesem Gerät'), conflict.localPayload),
           const SizedBox(height: 8),
-          version('Auf dem Server', conflict.remotePayload),
+          version(tr('Auf dem Server'), conflict.remotePayload),
           const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => onChoose(ConflictResolution.acceptServer),
-                  child: const Text('Server-Version'),
+                  child: Text(tr('Server-Version')),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: FilledButton(
                   onPressed: () => onChoose(ConflictResolution.retryLocal),
-                  child: const Text('Meine behalten'),
+                  child: Text(tr('Meine behalten')),
                 ),
               ),
             ],

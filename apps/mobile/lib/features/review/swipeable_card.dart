@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 
 const _triggerDistance = 96.0;
@@ -126,7 +127,7 @@ class _SwipeableCardState extends State<SwipeableCard>
             child: Opacity(
               opacity: againProgress,
               child: Text(
-                'Nochmal',
+                tr('Nochmal'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,

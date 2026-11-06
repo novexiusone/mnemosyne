@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 
 const _weekdays = [
@@ -27,13 +28,16 @@ const _months = [
 ];
 
 String greetingFor(int hour) {
-  if (hour < 11) return 'Guten Morgen';
-  if (hour < 18) return 'Guten Tag';
-  return 'Guten Abend';
+  if (hour < 11) return tr('Guten Morgen');
+  if (hour < 18) return tr('Guten Tag');
+  return tr('Guten Abend');
 }
 
-String formatLongDate(DateTime date) =>
-    '${_weekdays[date.weekday - 1]}, ${date.day}. ${_months[date.month - 1]}';
+String formatLongDate(DateTime date) => tr('{weekday}, {day}. {month}', {
+  'weekday': tr(_weekdays[date.weekday - 1]),
+  'day': date.day,
+  'month': tr(_months[date.month - 1]),
+});
 
 class GreetingHeader extends StatelessWidget {
   const GreetingHeader({
@@ -80,7 +84,7 @@ class GreetingHeader extends StatelessWidget {
           const SizedBox(width: 8),
           _CircleButton(
             icon: Icons.settings_outlined,
-            label: 'Einstellungen',
+            label: tr('Einstellungen'),
             onPressed: onOpenSettings,
           ),
         ],
@@ -98,7 +102,10 @@ class _StreakBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = MnemosyneColors.of(context);
     return Semantics(
-      label: 'Serie: $streak ${streak == 1 ? 'Tag' : 'Tage'}',
+      label: tr('Serie: {streak} {unit}', {
+        'streak': streak,
+        'unit': tr(streak == 1 ? 'Tag' : 'Tage'),
+      }),
       excludeSemantics: true,
       child: Container(
         height: 44,

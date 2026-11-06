@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import 'review_text.dart';
@@ -37,7 +38,7 @@ class RatingBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: 'Wie gut wusstest du es?',
+      label: tr('Wie gut wusstest du es?'),
       child: Row(
         children: [
           for (final (index, rating) in Rating.values.indexed) ...[
@@ -89,7 +90,7 @@ class _RatingButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  ratingLabels[rating]!,
+                  tr(ratingLabels[rating]!),
                   maxLines: 1,
                   overflow: TextOverflow.fade,
                   softWrap: false,

@@ -366,6 +366,16 @@ extension LibraryStore on LocalStore {
     return _deckFromRow(rows.single);
   }
 
+  /// Whether a language was ever saved, rather than [Settings]'s default.
+  Future<bool> hasLanguageSetting() async {
+    final rows = await _db.query(
+      'settings',
+      where: 'key = ?',
+      whereArgs: ['language'],
+    );
+    return rows.isNotEmpty;
+  }
+
   Future<Settings> getSettings() async {
     final rows = await _db.query('settings');
     final values = {
