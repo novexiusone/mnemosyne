@@ -1,0 +1,80 @@
+name: Deliver
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version to build, without the leading v
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  TAG: v${{ inputs.version }}
+
+jobs:
+  desktop-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run tauri build --workspace @mnemosyne/desktop -- --bundles dmg
+      - run: gh release upload "$TAG" apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.4
+          cache: true
+      - run: flutter build apk --release --build-name "${{ inputs.version }}"
+        working-directory: apps/mobile
+      - run: |
+          cp apps/mobile/build/app/outputs/flutter-apk/app-release.apk "mnemosyne-$TAG.apk"
+          gh release upload "$TAG" "mnemosyne-$TAG.apk" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  api-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: apps/api
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}-api:${{ inputs.version }}
+            ghcr.io/${{ github.repository }}-api:latest

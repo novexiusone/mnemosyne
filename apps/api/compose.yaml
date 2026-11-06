@@ -1,0 +1,16 @@
+services:
+  api:
+    image: ghcr.io/novexone/mnemosyne-api:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4100
+      DATABASE_URL: sqlite:///data/mnemosyne.db
+    ports:
+      - "127.0.0.1:4100:4100"
+    volumes:
+      - data:/data
+
+volumes:
+  data:

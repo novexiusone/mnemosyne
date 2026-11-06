@@ -84,6 +84,35 @@ Typical implicit-TLS service uses port `465`; STARTTLS commonly uses `587`. Do n
 
 Exhausted limits return `429 RATE_LIMITED` and `Retry-After` in seconds. Counters are process-local and in memory. Run one API instance or enforce a shared limit at the proxy before scaling horizontally. Do not enable request-body or header logging: credentials, tokens and ciphertext must not enter logs.
 
+## Container deployment
+
+Every release publishes the image `ghcr.io/novexone/mnemosyne-api` with a version tag and `latest`. The repository is private, so a server must log in first with a token that has `read:packages`:
+
+```sh
+echo "$TOKEN" | docker login ghcr.io -u novexone --password-stdin
+```
+
+Copy `apps/api/compose.yaml` to the server, create a `.env` next to it from `.env.example`, then start it:
+
+```sh
+docker compose up -d
+curl http://127.0.0.1:4100/health/ready
+```
+
+The database lives in the `data` volume. The port is published on loopback only, so a tunnel or reverse proxy has to provide the public HTTPS origin. With a proxy, set `TRUSTED_PROXY_CIDRS` to the source address the API sees, which inside Docker is the bridge network rather than loopback.
+
+To update, run `docker compose pull && docker compose up -d`.
+
+## Release artifacts
+
+`.github/workflows/deliver.yml` runs after each release and adds a macOS disk image and an Android APK to the GitHub release, and pushes the API image. To build an existing release again:
+
+```sh
+gh workflow run deliver.yml -f version=1.0.0
+```
+
+The disk image is unsigned, so macOS warns on first launch. The APK is signed with the debug key until `apps/mobile/android/app/build.gradle.kts` has a release key, which is fine for installing directly but not for the Play Store.
+
 ## Cloudflare Tunnel
 
 No Cloudflare-specific SDK is required. Configure the tunnel's public hostname to forward to the API listener. For a local `cloudflared` process and `HOST=127.0.0.1`, `PORT=4100`, the local origin is:
