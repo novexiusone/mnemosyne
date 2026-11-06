@@ -1,63 +1,83 @@
 import '../../mnemosyne_backend.dart';
 
-/// Decks of one folder, or the decks outside any folder when [folder] is null.
-final class DeckSection {
-  const DeckSection({
-    required this.folder,
-    required this.decks,
-    this.depth = 0,
-  });
+/// One visible line of the deck list.
+sealed class LibraryRow {
+  const LibraryRow(this.depth);
 
-  final DeckFolder? folder;
-  final List<Deck> decks;
-
-  /// How many folders this one is nested in.
+  /// How many folders this line is nested in.
   final int depth;
 }
 
-/// Groups [decks] into the loose decks first, then the folders as a tree in
-/// folder order, each followed by its subfolders. With a [query], only matching
-/// decks remain, with the folders that lead to them; without one, empty folders
-/// stay visible.
-List<DeckSection> groupDecks(
+final class FolderRow extends LibraryRow {
+  const FolderRow(this.folder, this.decks, this.open, super.depth);
+
+  final DeckFolder folder;
+
+  /// Its own decks and those of all subfolders, whatever a search shows.
+  final List<Deck> decks;
+  final bool open;
+}
+
+final class DeckRow extends LibraryRow {
+  const DeckRow(this.deck, super.depth);
+
+  final Deck deck;
+}
+
+/// Folders and decks as one list: at each level the folders first, then the
+/// decks, both in the order the user arranged. A [query] keeps matching decks
+/// and folders with the way to them, and shows everything open.
+List<LibraryRow> libraryRows(
   List<Deck> decks,
   List<DeckFolder> folders, {
   String query = '',
+  Set<String> collapsed = const {},
 }) {
   final needle = query.trim().toLowerCase();
-  final visible = needle.isEmpty
-      ? decks
-      : decks.where((deck) => deck.name.toLowerCase().contains(needle));
-  final folderIds = {for (final folder in folders) folder.id};
-  final sorted = [...folders]..sort((a, b) => a.position.compareTo(b.position));
+  bool matches(String name) => name.toLowerCase().contains(needle);
+  final known = {for (final folder in folders) folder.id};
+  final sortedFolders = [...folders]
+    ..sort((a, b) => a.position.compareTo(b.position));
+  final sortedDecks = [...decks]
+    ..sort((a, b) => a.position.compareTo(b.position));
 
-  List<DeckSection> below(String? parentId, int depth) => [
-    for (final folder in sorted.where(
-      (folder) =>
-          (folderIds.contains(folder.parentId) ? folder.parentId : null) ==
-          parentId,
-    ))
-      ...() {
-        final own = visible
-            .where((deck) => deck.folderId == folder.id)
-            .toList(growable: false);
-        final children = below(folder.id, depth + 1);
-        return own.isEmpty && children.isEmpty && needle.isNotEmpty
-            ? const <DeckSection>[]
-            : [
-                DeckSection(folder: folder, decks: own, depth: depth),
-                ...children,
-              ];
-      }(),
+  List<Deck> allDecksOf(DeckFolder folder) => [
+    ...sortedDecks.where((deck) => deck.folderId == folder.id),
+    for (final child in sortedFolders.where((f) => f.parentId == folder.id))
+      ...allDecksOf(child),
   ];
 
-  final loose = visible
-      .where((deck) => !folderIds.contains(deck.folderId))
-      .toList(growable: false);
-  return [
-    if (loose.isNotEmpty) DeckSection(folder: null, decks: loose),
-    ...below(null, 0),
-  ];
+  List<LibraryRow> level(String? parentId, int depth, bool showAll) {
+    final rows = <LibraryRow>[];
+    for (final folder in sortedFolders) {
+      final parent = known.contains(folder.parentId) ? folder.parentId : null;
+      if (parent != parentId) continue;
+      final keepAll = showAll || (needle.isNotEmpty && matches(folder.name));
+      final inner = level(folder.id, depth + 1, keepAll);
+      if (needle.isNotEmpty && !keepAll && inner.isEmpty) continue;
+      final open = needle.isNotEmpty || !collapsed.contains(folder.id);
+      rows.add(FolderRow(folder, allDecksOf(folder), open, depth));
+      if (open) rows.addAll(inner);
+    }
+    for (final deck in sortedDecks) {
+      final parent = known.contains(deck.folderId) ? deck.folderId : null;
+      if (parent != parentId) continue;
+      if (needle.isEmpty || showAll || matches(deck.name)) {
+        rows.add(DeckRow(deck, depth));
+      }
+    }
+    return rows;
+  }
+
+  return level(null, 0, false);
+}
+
+/// Whether [id] is [folderId] itself or one of its subfolders.
+bool isInsideFolder(String? id, String folderId, List<DeckFolder> folders) {
+  if (id == null) return false;
+  if (id == folderId) return true;
+  final parent = folders.where((item) => item.id == id).firstOrNull?.parentId;
+  return isInsideFolder(parent, folderId, folders);
 }
 
 /// The folder's name with its ancestors, for choosing among folders in a list.
@@ -72,11 +92,11 @@ String folderPath(DeckFolder folder, List<DeckFolder> folders) {
 
 int openCount(Deck deck) => deck.newCount + deck.learningCount + deck.dueCount;
 
-DeckInput deckInputFrom(Deck deck, {bool? favorite}) => DeckInput(
+DeckInput deckInputFrom(Deck deck, {bool? favorite, String? icon}) => DeckInput(
   name: deck.name,
   description: deck.description,
   favorite: favorite ?? deck.favorite,
   newCardsPerDay: deck.newCardsPerDay,
   folderId: deck.folderId,
-  icon: deck.icon,
+  icon: icon ?? deck.icon,
 );

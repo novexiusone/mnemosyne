@@ -5,6 +5,8 @@ import '../../mnemosyne_backend.dart';
 
 enum DeckAction { study, toggleFavorite, edit, delete }
 
+enum FolderAction { edit, addDeck, addSubfolder, delete }
+
 Future<DeckAction?> showDeckActions(BuildContext context, Deck deck) {
   final colors = MnemosyneColors.of(context);
   return showModalBottomSheet<DeckAction>(
@@ -55,6 +57,89 @@ Future<DeckAction?> showDeckActions(BuildContext context, Deck deck) {
       ),
     ),
   );
+}
+
+Future<FolderAction?> showFolderActions(
+  BuildContext context,
+  DeckFolder folder,
+) {
+  final colors = MnemosyneColors.of(context);
+  return showModalBottomSheet<FolderAction>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: colors.background,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+            child: Text(
+              folder.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.add),
+            title: const Text('Neues Deck hier'),
+            onTap: () => Navigator.pop(context, FolderAction.addDeck),
+          ),
+          ListTile(
+            leading: const Icon(Icons.create_new_folder_outlined),
+            title: const Text('Unterordner erstellen'),
+            onTap: () => Navigator.pop(context, FolderAction.addSubfolder),
+          ),
+          ListTile(
+            leading: const Icon(Icons.edit_outlined),
+            title: const Text('Bearbeiten'),
+            onTap: () => Navigator.pop(context, FolderAction.edit),
+          ),
+          ListTile(
+            leading: Icon(Icons.delete_outline, color: colors.danger),
+            title: Text('Löschen', style: TextStyle(color: colors.danger)),
+            onTap: () => Navigator.pop(context, FolderAction.delete),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<bool> confirmFolderDeletion(
+  BuildContext context,
+  DeckFolder folder,
+) async {
+  final colors = MnemosyneColors.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: colors.background,
+      title: const Text('Ordner löschen?'),
+      content: Text(
+        '„${folder.name}“ wird gelöscht. Decks und Unterordner bleiben '
+        'erhalten und rücken eine Ebene nach oben.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Abbrechen'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.danger,
+            foregroundColor: colors.onAccent,
+          ),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Löschen'),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
 }
 
 Future<bool> confirmDeckDeletion(BuildContext context, Deck deck) async {

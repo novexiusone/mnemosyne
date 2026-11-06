@@ -6,6 +6,8 @@ import 'deck_library.dart';
 import '../../app/theme.dart';
 import '../../mnemosyne_backend.dart';
 import '../../widgets/input_decoration.dart';
+import 'entity_icon.dart';
+import 'icon_tile.dart';
 
 /// Asks for a new deck's fields, or edits [initial]; returns null on cancel.
 Future<DeckInput?> showDeckForm(
@@ -13,6 +15,7 @@ Future<DeckInput?> showDeckForm(
   required List<DeckFolder> folders,
   required int defaultNewCards,
   DeckInput? initial,
+  String? folderId,
 }) => showModalBottomSheet<DeckInput>(
   context: context,
   isScrollControlled: true,
@@ -20,7 +23,13 @@ Future<DeckInput?> showDeckForm(
   backgroundColor: MnemosyneColors.of(context).background,
   builder: (context) => _DeckForm(
     folders: folders,
-    initial: initial ?? DeckInput(name: '', newCardsPerDay: defaultNewCards),
+    initial:
+        initial ??
+        DeckInput(
+          name: '',
+          newCardsPerDay: defaultNewCards,
+          folderId: folderId,
+        ),
     editing: initial != null,
   ),
 );
@@ -49,6 +58,7 @@ class _DeckFormState extends State<_DeckForm> {
     text: '${widget.initial.newCardsPerDay}',
   );
   late String? _folderId = widget.initial.folderId;
+  late var _icon = widget.initial.icon;
   var _nameMissing = false;
 
   @override
@@ -73,7 +83,7 @@ class _DeckFormState extends State<_DeckForm> {
         newCardsPerDay:
             int.tryParse(_newCards.text) ?? widget.initial.newCardsPerDay,
         folderId: _folderId,
-        icon: widget.initial.icon,
+        icon: _icon,
       ),
     );
   }
@@ -104,19 +114,32 @@ class _DeckFormState extends State<_DeckForm> {
             const SizedBox(height: 20),
             Text('Name', style: labelStyle),
             const SizedBox(height: 8),
-            TextField(
-              controller: _name,
-              autofocus: !widget.editing,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: inputDecoration(context, hint: 'z. B. Biologie')
-                  .copyWith(
-                    errorText: _nameMissing
-                        ? 'Bitte gib einen Namen ein.'
-                        : null,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconTile(
+                  icon: _icon,
+                  kind: EntityKind.deck,
+                  onChanged: (icon) => setState(() => _icon = icon),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _name,
+                    autofocus: !widget.editing,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: inputDecoration(context, hint: 'z. B. Biologie')
+                        .copyWith(
+                          errorText: _nameMissing
+                              ? 'Bitte gib einen Namen ein.'
+                              : null,
+                        ),
+                    onChanged: (_) {
+                      if (_nameMissing) setState(() => _nameMissing = false);
+                    },
                   ),
-              onChanged: (_) {
-                if (_nameMissing) setState(() => _nameMissing = false);
-              },
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             Text('Beschreibung', style: labelStyle),

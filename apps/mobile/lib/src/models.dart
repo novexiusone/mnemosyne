@@ -47,10 +47,13 @@ enum Rating {
 }
 
 final class DeckFolderInput {
-  const DeckFolderInput({required this.name, this.icon = ''});
+  const DeckFolderInput({required this.name, this.icon = '', this.parentId});
 
   final String name;
   final String icon;
+
+  /// Where a new folder goes; moving an existing one is `moveFolder`.
+  final String? parentId;
 
   DeckFolderInput normalized() {
     if (name.trim().isEmpty) {
@@ -59,7 +62,7 @@ final class DeckFolderInput {
         'Please enter a folder name.',
       );
     }
-    return DeckFolderInput(name: name.trim(), icon: icon);
+    return DeckFolderInput(name: name.trim(), icon: icon, parentId: parentId);
   }
 }
 

@@ -22,6 +22,25 @@ void main() {
 
   tearDown(() => store.close());
 
+  test(
+    'folders nest on creation and move, but never into themselves',
+    () async {
+      final top = await store.createFolder(const DeckFolderInput(name: 'Top'));
+      final sub = await store.createFolder(
+        DeckFolderInput(name: 'Sub', parentId: top.id),
+      );
+      expect(sub.parentId, top.id);
+
+      await expectLater(
+        store.moveFolder(top.id, sub.id),
+        throwsA(isA<ValidationException>()),
+      );
+
+      final moved = await store.moveFolder(sub.id, null);
+      expect(moved.parentId, isNull);
+    },
+  );
+
   test('folders, decks and settings use validated local-first CRUD', () async {
     final folder = await store.createFolder(
       const DeckFolderInput(name: ' Science '),

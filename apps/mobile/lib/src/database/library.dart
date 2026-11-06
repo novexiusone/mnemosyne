@@ -27,11 +27,13 @@ extension LibraryStore on LocalStore {
         position: position,
         createdAt: timestamp,
         updatedAt: timestamp,
+        parentId: value.parentId,
       );
       await txn.insert('deck_folders', {
         'id': id,
         'name': value.name,
         'icon': value.icon,
+        'parent_id': value.parentId,
         'position': position,
         'created_at': timestamp,
         'updated_at': timestamp,
@@ -65,6 +67,40 @@ extension LibraryStore on LocalStore {
         whereArgs: [id],
       );
       if (count == 0) throw const NotFoundException('Folder');
+      await database.queueChange(txn, 'deck_folder', id, folder.toJson());
+    });
+    return _folder(id);
+  }
+
+  /// Nests the folder in [parentId], or at the top level when null.
+  Future<DeckFolder> moveFolder(String id, String? parentId) async {
+    await _db.transaction((txn) async {
+      for (var step = parentId; step != null;) {
+        if (step == id) {
+          throw const ValidationException(
+            'FOLDER_INSIDE_ITSELF',
+            'A folder cannot be moved into itself.',
+          );
+        }
+        step = (await _folderIn(txn, step)).parentId;
+      }
+      final current = await _folderIn(txn, id);
+      final timestamp = _now;
+      await txn.update(
+        'deck_folders',
+        {'parent_id': parentId, 'updated_at': timestamp},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      final folder = DeckFolder(
+        id: current.id,
+        name: current.name,
+        icon: current.icon,
+        position: current.position,
+        createdAt: current.createdAt,
+        updatedAt: timestamp,
+        parentId: parentId,
+      );
       await database.queueChange(txn, 'deck_folder', id, folder.toJson());
     });
     return _folder(id);
