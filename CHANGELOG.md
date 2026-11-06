@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/novexone/mnemosyne/compare/v1.0.0...v1.0.1) (2026-11-06)
+
+
+### Bug Fixes
+
+* **desktop:** bundle the notification sidecar on macOS only ([c4c39dc](https://github.com/novexone/mnemosyne/commit/c4c39dc664abf543267d2fbfb92ed1561fe66f11))
+
 # 1.0.0 (2026-11-06)
 
 
