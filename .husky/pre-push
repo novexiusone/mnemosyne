@@ -1,0 +1,14 @@
+# Pushed branches follow Conventional Branch 1.1.0: https://conventionalbranch.org/
+pattern='^(main|master|develop|(feature|feat|bugfix|fix|hotfix|release|chore|ai|copilot|cursor|claude|codex)/[a-z0-9]+(\.[a-z0-9]+)*(-[a-z0-9]+(\.[a-z0-9]+)*)*)$'
+
+while read -r _ local_sha remote_ref _; do
+  case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac
+  # Deleting a branch pushes an all-zero object name; old names may still go.
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  branch=${remote_ref#refs/heads/}
+  if ! printf '%s' "$branch" | grep -qE "$pattern"; then
+    echo "Branch '$branch' does not follow Conventional Branch: <type>/<description>, for example fix/sync-conflicts." >&2
+    echo "See https://conventionalbranch.org/ and the Git workflow section in AGENTS.md." >&2
+    exit 1
+  fi
+done
