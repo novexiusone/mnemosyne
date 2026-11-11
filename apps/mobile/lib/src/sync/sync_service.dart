@@ -256,6 +256,12 @@ final class SyncService {
         where: 'entity_type = ? AND entity_id = ?',
         whereArgs: [entityType, entityId],
       );
+      // Earlier versions replaced a conflict without its outbox row, which
+      // then stayed in the conflict state with nothing left to resolve it.
+      await txn.delete(
+        'sync_outbox',
+        where: "state = 'conflict' AND position NOT IN (SELECT local_outbox_id FROM sync_conflicts)",
+      );
     });
   }
 
@@ -397,6 +403,7 @@ final class SyncService {
             where: 'position = ?',
             whereArgs: [local['position']],
           );
+          await _foldLaterEdits(txn, local);
           await txn.insert('sync_conflicts', {
             'entity_type': result.entityType,
             'entity_id': result.entityId,
@@ -429,6 +436,36 @@ final class SyncService {
       );
       return (pushed, conflicts);
     });
+  }
+
+  /// Edits queued while [conflicted] was in flight share its stale base
+  /// version, so pushing them would only conflict again. Each row holds the
+  /// whole entity, so the newest one becomes the local side of the conflict.
+  Future<void> _foldLaterEdits(
+    DatabaseExecutor txn,
+    Map<String, Object?> conflicted,
+  ) async {
+    const later =
+        "entity_type = ? AND entity_id = ? AND state = 'pending' AND batch_id IS NULL";
+    final args = [conflicted['entity_type'], conflicted['entity_id']];
+    final rows = await txn.query(
+      'sync_outbox',
+      where: later,
+      whereArgs: args,
+      orderBy: 'position DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return;
+    await txn.update(
+      'sync_outbox',
+      {
+        'payload_json': rows.single['payload_json'],
+        'deleted': rows.single['deleted'],
+      },
+      where: 'position = ?',
+      whereArgs: [conflicted['position']],
+    );
+    await txn.delete('sync_outbox', where: later, whereArgs: args);
   }
 
   Future<int> _localVersion(DatabaseExecutor txn, SyncChange change) async {
