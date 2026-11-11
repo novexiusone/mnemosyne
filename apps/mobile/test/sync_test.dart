@@ -120,6 +120,7 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   late FakeSyncServer server;
+  late AppDatabase database;
   late LocalStore store;
   late ContentCipher cipher;
   late SyncService sync;
@@ -127,7 +128,7 @@ void main() {
 
   setUp(() async {
     server = FakeSyncServer();
-    final database = await AppDatabase.open(
+    database = await AppDatabase.open(
       path: inMemoryDatabasePath,
       factory: databaseFactoryFfi,
       clock: () => 1700000000000,
@@ -286,4 +287,73 @@ void main() {
     expect(await sync.listConflicts(), isEmpty);
     expect(await sync.pendingChanges(), 0);
   });
+
+  test(
+    'an edit queued behind a conflicted batch joins that conflict',
+    () async {
+      final deck = await store.createDeck(const DeckInput(name: 'Local'));
+      server.failNextPush = true;
+      await expectLater(
+        sync.pushPending(),
+        throwsA(isA<http.ClientException>()),
+      );
+      await store.updateDeck(deck.id, const DeckInput(name: 'Edited'));
+      server.insert(await _remoteDeck(cipher, deck), 1, 1);
+
+      expect((await sync.pushPending()).conflicts, 1);
+
+      expect(server.bodies, hasLength(2));
+      final conflict = (await sync.listConflicts()).single;
+      expect(conflict.localPayload['name'], 'Edited');
+      expect(await database.db.query('sync_outbox'), hasLength(1));
+
+      await sync.resolveConflict(
+        'deck',
+        deck.id,
+        ConflictResolution.retryLocal,
+      );
+      expect((await sync.pushPending()).pushed, 1);
+      expect(server.records['deck:${deck.id}']!.version, 2);
+      expect((await store.listDecks()).single.name, 'Edited');
+    },
+  );
+
+  test(
+    'resolving a conflict drops rows an earlier conflict left behind',
+    () async {
+      final deck = await store.createDeck(const DeckInput(name: 'Local'));
+      server.insert(await _remoteDeck(cipher, deck), 1, 1);
+      await sync.pushPending();
+      await database.db.insert('sync_outbox', {
+        'entity_type': 'deck',
+        'entity_id': 'resolved-earlier',
+        'base_version': 0,
+        'payload_json': '{}',
+        'state': 'conflict',
+      });
+
+      await sync.resolveConflict(
+        'deck',
+        deck.id,
+        ConflictResolution.acceptServer,
+      );
+
+      expect(await database.db.query('sync_outbox'), isEmpty);
+    },
+  );
 }
+
+Future<SyncChangeInput> _remoteDeck(ContentCipher cipher, Deck deck) =>
+    cipher.encrypt(
+      entityType: 'deck',
+      entityId: deck.id,
+      payload: Deck(
+        id: deck.id,
+        name: 'Remote',
+        description: '',
+        favorite: false,
+        newCardsPerDay: 20,
+        createdAt: deck.createdAt,
+        updatedAt: deck.updatedAt,
+      ).toJson(),
+    );
