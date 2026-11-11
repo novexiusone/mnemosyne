@@ -63,7 +63,9 @@ class _ConflictsScreenState extends State<ConflictsScreen> {
       }
     }
     if (mounted) {
-      setState(() => _conflicts = widget.controller.listConflicts());
+      setState(() {
+        _conflicts = widget.controller.listConflicts();
+      });
     }
   }
 
