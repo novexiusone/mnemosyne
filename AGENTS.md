@@ -86,3 +86,4 @@ Branch names follow [Conventional Branch](https://conventionalbranch.org/) 1.1.0
 - The title follows the same Conventional Commits format as a commit.
 - Merge with **Rebase and merge**. Never create merge commits: no "Create a merge commit" on GitHub and no `git merge` into `main`; bring `origin/main` into a branch with `git rebase`.
 - Do not rename a pull request's head branch on GitHub; that closes the pull request.
+- Planning notes such as `SPEC-*.md` and `tasks/` exist only while their work is open. The pull request that finishes the work removes them; whatever stays open becomes a GitHub issue.
