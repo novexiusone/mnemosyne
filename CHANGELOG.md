@@ -1,3 +1,11 @@
+## [1.2.1](https://github.com/novexiusone/mnemosyne/compare/v1.2.0...v1.2.1) (2026-11-11)
+
+
+### Bug Fixes
+
+* **mobile:** refresh the conflict list after resolving ([7aa29aa](https://github.com/novexiusone/mnemosyne/commit/7aa29aaa4c849b1467aabb67f6daf870dc474804))
+* **mobile:** stop sync conflicts from cascading ([9bee75b](https://github.com/novexiusone/mnemosyne/commit/9bee75b72d1694e3f2e4b3383caa62b21702fb13))
+
 # [1.2.0](https://github.com/novexone/mnemosyne/compare/v1.1.0...v1.2.0) (2026-11-06)
 
 
