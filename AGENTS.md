@@ -59,3 +59,30 @@ Everything is written in English: code, identifiers, comments, commit messages, 
 ## Conventions
 
 Conventional Commits are enforced with commitlint. Semantic versioning, version synchronization and `CHANGELOG.md` are handled by semantic-release. Never write API keys to SQLite, logs or frontend settings; use the system keychain. Review logs are immutable and are not deleted together with cards.
+
+## Git workflow
+
+`main` has a linear history of Conventional Commits, and semantic-release derives versions and the changelog from every one of them. Keep it that way.
+
+### Branches
+
+Branch names follow [Conventional Branch](https://conventionalbranch.org/) 1.1.0: `<type>/<description>`, lowercase letters, digits and hyphens, with dots only inside version numbers and no leading, trailing or doubled separators. The `.husky/pre-push` hook rejects other names.
+
+- Types: `feature/` (or `feat/`), `bugfix/` (or `fix/`), `hotfix/`, `release/`, `chore/` for dependencies, docs and tooling. `main` takes no prefix.
+- Examples: `feature/deck-icons`, `fix/sync-conflicts`, `chore/update-dependencies`.
+- An agent names a branch it creates at a person's direction by the type of the work. A branch it creates on its own initiative takes its agent name instead, such as `claude/` or `codex/`, or the neutral `ai/`.
+- Branch from `origin/main`, not from a local `main` with unpushed commits, so a pull request holds only its own work.
+
+### Commits
+
+- Format: `<type>(<scope>): <subject>`. Scopes are the apps: `mobile`, `desktop`, `api`, `web`; changes across apps leave the scope out.
+- The subject is lowercase and imperative, has no trailing period and stays under about 60 characters; commitlint rejects headers over 72. Example: `fix(mobile): keep syncing review logs whose card never synced`.
+- One change per commit: two fixes are two commits, never one subject joined with "and".
+- A body is optional; when present it explains why, wrapped at 72 characters.
+- `chore(release)` commits come from semantic-release only.
+
+### Pull requests
+
+- The title follows the same Conventional Commits format as a commit.
+- Merge with **Rebase and merge**. Never create merge commits: no "Create a merge commit" on GitHub and no `git merge` into `main`; bring `origin/main` into a branch with `git rebase`.
+- Do not rename a pull request's head branch on GitHub; that closes the pull request.
