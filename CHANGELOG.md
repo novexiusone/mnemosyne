@@ -1,3 +1,11 @@
+# [1.2.0](https://github.com/novexone/mnemosyne/compare/v1.1.0...v1.2.0) (2026-11-06)
+
+
+### Features
+
+* expand the deck icon and emoji catalog ([dc3c296](https://github.com/novexone/mnemosyne/commit/dc3c296e6db4148bbfd7cf671a50205148881761))
+* **mobile:** add English with a language setting ([c1d53bf](https://github.com/novexone/mnemosyne/commit/c1d53bf2b82c52a5fe63f1b73bd86afc4e103f6b))
+
 # [1.1.0](https://github.com/novexone/mnemosyne/compare/v1.0.2...v1.1.0) (2026-11-06)
 
 
