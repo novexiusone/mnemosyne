@@ -30,10 +30,38 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # A release made with GITHUB_TOKEN starts no other workflow, so its builds are called from here.
-  deliver:
+  # Version numbers are repository-wide, but only components touched since the previous release are rebuilt.
+  scope:
     needs: release
     if: needs.release.outputs.version != ''
+    runs-on: ubuntu-latest
+    outputs:
+      desktop: ${{ steps.scope.outputs.desktop }}
+      mobile: ${{ steps.scope.outputs.mobile }}
+      api: ${{ steps.scope.outputs.api }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          TAG: v${{ needs.release.outputs.version }}
+        run: |
+          previous=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+          # The release commit itself only bumps versions, so compare up to its parent.
+          changed() {
+            [ -z "$previous" ] || ! git diff --quiet "$previous" "$TAG^" -- "$@"
+          }
+          changed apps/desktop package.json package-lock.json && echo desktop=true >> "$GITHUB_OUTPUT" || echo desktop=false >> "$GITHUB_OUTPUT"
+          changed apps/mobile && echo mobile=true >> "$GITHUB_OUTPUT" || echo mobile=false >> "$GITHUB_OUTPUT"
+          changed apps/api && echo api=true >> "$GITHUB_OUTPUT" || echo api=false >> "$GITHUB_OUTPUT"
+
+  # A release made with GITHUB_TOKEN starts no other workflow, so its builds are called from here.
+  deliver:
+    needs: [release, scope]
     uses: ./.github/workflows/deliver.yml
     with:
       version: ${{ needs.release.outputs.version }}
+      desktop: ${{ needs.scope.outputs.desktop == 'true' }}
+      mobile: ${{ needs.scope.outputs.mobile == 'true' }}
+      api: ${{ needs.scope.outputs.api == 'true' }}

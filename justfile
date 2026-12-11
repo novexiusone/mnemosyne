@@ -6,21 +6,31 @@ dev:
 tauri-dev:
     npm run tauri dev --workspace @mnemosyne/desktop
 
-lint:
+desktop-lint:
     npm run lint --workspace @mnemosyne/desktop
 
-build:
+desktop-build:
     npm run build --workspace @mnemosyne/desktop
+
+desktop-rust-check:
+    cargo fmt --check --manifest-path apps/desktop/src-tauri/Cargo.toml
+    cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml -- -D warnings
+
+desktop-test:
+    cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+
+desktop-check: desktop-lint desktop-build desktop-rust-check desktop-test
+
+lint: desktop-lint
+
+build: desktop-build
 
 format:
     npx prettier --write .
 
-rust-check: api-rust-check
-    cargo fmt --check --manifest-path apps/desktop/src-tauri/Cargo.toml
-    cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml -- -D warnings
+rust-check: api-rust-check desktop-rust-check
 
-test: api-test
-    cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+test: api-test desktop-test
 
 api-dev:
     cd apps/api && cargo run
@@ -37,7 +47,7 @@ api-test:
 
 api-check: api-rust-check api-test
 
-check: lint build rust-check test
+check: lint build rust-check test mobile-check
 
 bundle:
     npm run tauri build --workspace @mnemosyne/desktop
