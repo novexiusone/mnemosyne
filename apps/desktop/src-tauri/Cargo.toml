@@ -39,9 +39,17 @@ keyring = { version = "3", features = ["apple-native", "windows-native", "sync-s
 tauri-plugin-notification = "2"
 tauri-plugin-deep-link = "2"
 tauri-plugin-shell = "2"
+rmcp = { version = "3.13.0", features = ["server", "macros", "transport-streamable-http-server"] }
+axum = "0.8.9"
+tokio = { version = "1.54.2", features = ["net", "sync"] }
+tokio-util = "0.7.20"
+schemars = "1"
 
 [profile.release]
 lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }

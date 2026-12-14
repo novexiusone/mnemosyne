@@ -2,6 +2,7 @@ mod ai_sync;
 mod decks;
 mod folders;
 mod library_sync;
+mod mcp;
 mod migrations;
 mod notes;
 mod notifications;

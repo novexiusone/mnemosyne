@@ -4,6 +4,7 @@ mod auth;
 mod commands;
 mod db;
 mod error;
+mod mcp;
 mod media;
 mod models;
 mod notifications;
@@ -25,7 +26,16 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
             let db = Db::new(data_dir.join("mnemosyne.db"), data_dir.join("media"))?;
+            let config = db.mcp_config()?;
             app.manage(Mutex::new(db));
+            app.manage(mcp::Server::default());
+            let mcp_handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                let server = mcp_handle.state::<mcp::Server>();
+                if let Err(error) = server.apply(&mcp_handle, &config, mcp::token).await {
+                    eprintln!("Failed to start the MCP server: {error}");
+                }
+            });
             notifications::install_delegate();
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -63,6 +73,10 @@ pub fn run() {
             commands::settings::get_connection_mode,
             commands::settings::set_connection_mode,
             commands::settings::get_media_dir,
+            commands::mcp::get_mcp_config,
+            commands::mcp::set_mcp_config,
+            commands::mcp::get_mcp_token,
+            commands::mcp::regenerate_mcp_token,
             commands::media::import_media,
             commands::media::import_media_bytes,
             commands::notifications::sync_notifications,
