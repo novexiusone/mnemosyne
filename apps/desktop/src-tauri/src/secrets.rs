@@ -9,6 +9,7 @@ use std::sync::{LazyLock, Mutex};
 pub const AI_API_KEY: &str = "ai-api-key";
 pub const SESSION: &str = "session";
 pub const CONTENT_KEY: &str = "content-key";
+pub const MCP_TOKEN: &str = "mcp-token";
 
 const VAULT_ITEM: (&str, &str) = ("mnemosyne", "vault");
 /// Where each secret lived while every secret had its own keychain item.

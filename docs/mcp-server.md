@@ -1,6 +1,6 @@
 # MCP server (desktop)
 
-Status: proposal, not implemented.
+Status: implemented in `apps/desktop/src-tauri/src/mcp/`.
 
 ## Goal
 
@@ -9,7 +9,8 @@ Let an MCP client such as Claude manage the user's library while the desktop app
 ## Decisions
 
 - **Transport:** Streamable HTTP on `127.0.0.1`, served by the running app with the official Rust SDK (`rmcp`). No second process opens the SQLite file, so the UI, sync and the server share the one `Db` that Tauri already manages.
-- **Off by default.** A switch in the settings starts and stops the server. The port is configurable.
+- **Off by default.** A switch in the settings starts and stops the server. The port is configurable and defaults to 4723.
+- **Deleting is a second switch,** off by default: without it the delete tools are not even listed.
 - **Authentication:** a random bearer token, created on first use, kept in the keychain item owned by `secrets.rs` and shown once in the settings together with a ready-to-copy client configuration. Requests without it get 401. The `Host` and `Origin` headers are checked against loopback names to block DNS rebinding.
 - **Rights:** full library management, as requested.
 - **UI refresh:** every write emits a `library-changed` event so open windows reload.
@@ -35,7 +36,7 @@ Recording reviews or scores (the user's own learning signal; review logs stay im
 
 ## Risks and mitigations
 
-- A client can delete decks, which removes their cards. Destructive tools carry the MCP `destructiveHint` annotation and the settings page says so, so clients ask before calling them.
+- A client can delete decks, which removes their cards. Destructive tools carry the MCP `destructiveHint` annotation and are only offered while the deleting switch is on.
 - The token grants full library access. It lives only in the keychain, can be regenerated in the settings, and the server listens on loopback only.
 - Concurrent edits: all calls go through the existing `Mutex<Db>`, so they serialize with UI actions.
 
@@ -45,9 +46,4 @@ Recording reviews or scores (the user's own learning signal; review logs stay im
 2. With it on, a request without a valid token returns 401, and one with a foreign `Host` is rejected.
 3. Every tool in the table works from an MCP client and from a Rust integration test against a temporary database.
 4. A note created through MCP appears in the open UI without a restart.
-5. The dependency list adds only `rmcp`, `axum` (if the SDK does not re-export it) and `schemars`; `just rust-check` and `just test` pass.
-
-## Open questions
-
-- Default port.
-- Whether destructive tools should be hidden unless a second switch is on.
+5. The new dependencies are `rmcp`, `axum`, `tokio`, `tokio-util` and `schemars`; `just rust-check` and `just test` pass.

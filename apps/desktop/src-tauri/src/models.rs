@@ -1,6 +1,7 @@
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct DeckInput {
     pub name: String,
     pub description: Option<String>,
@@ -39,7 +40,7 @@ pub struct DeckFolder {
     pub updated_at: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct DeckFolderInput {
     pub name: String,
     pub icon: Option<String>,
@@ -48,7 +49,7 @@ pub struct DeckFolderInput {
     pub parent_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct NoteInput {
     pub deck_id: String,
     pub kind: String,
@@ -65,7 +66,7 @@ pub struct NoteInput {
     pub hint: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct Occlusion {
     pub id: String,
     pub x: f64,
@@ -233,4 +234,12 @@ pub struct ImportedNote {
     pub deck_name: String,
     pub note: NoteInput,
     pub cards: Vec<CardSeed>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct McpConfig {
+    pub enabled: bool,
+    pub port: u16,
+    /// Whether the delete tools are offered to MCP clients at all.
+    pub allow_delete: bool,
 }

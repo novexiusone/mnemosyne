@@ -17,6 +17,7 @@ Local Tauri 2 desktop app with React/TypeScript, Arc UI (uiarc.dev), SQLite and 
 - `apps/desktop/src/features/account/`: welcome screen and the connection state (signed in, offline or undecided).
 - `apps/desktop/src/features/cards/` and `apps/desktop/src/features/media/`: card editor, including the CodeMirror source fields in `editor/` that show and store Markdown plus inline HTML for underline, highlight and color, and local media selection.
 - `apps/desktop/src-tauri/src/media.rs`: media storage; PNG and JPEG become WebP on import.
+- `apps/desktop/src-tauri/src/mcp/`: optional loopback MCP server for the library, off by default and guarded by a keychain token; see `docs/mcp-server.md`.
 - `apps/desktop/src-tauri/src/secrets.rs`: the only keychain access; one item, read once per launch.
 - `apps/desktop/src-tauri/src/sync/library.rs` and `db/library_sync.rs`: encrypted sync of decks, folders, notes, cards and review logs, wire-compatible with the mobile app.
 - `apps/desktop/src-tauri/src/auth.rs`: Sync API registration and sessions, refresh rotation and keychain-only token storage; command handlers live in `commands/auth.rs`.
