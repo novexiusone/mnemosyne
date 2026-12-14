@@ -129,6 +129,12 @@ export interface Dashboard {
   activity: ActivityDay[];
 }
 
+export interface McpConfig {
+  enabled: boolean;
+  port: number;
+  allow_delete: boolean;
+}
+
 export interface Settings {
   new_cards_per_day: number;
   desired_retention: number;
