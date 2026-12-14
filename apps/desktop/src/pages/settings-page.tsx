@@ -10,6 +10,7 @@ import { GeneralSettings } from "@/features/settings/general-settings";
 import { LearningSettings } from "@/features/settings/learning-settings";
 import { AiSettings } from "@/features/settings/ai-settings";
 import { ImportExportSettings } from "@/features/settings/import-export-settings";
+import { McpSettings } from "@/features/settings/mcp-settings";
 import { NotificationSettings } from "@/features/settings/notification-settings";
 import { AccountSettings } from "@/features/settings/account-settings";
 import { isSettingsTab, type SettingsTab } from "@/features/settings/settings-tab-list";
@@ -96,10 +97,13 @@ function SettingsForm({ saved }: { saved: Settings }) {
         <SettingsPanel value="ai">
           <AiSettings settings={settings} onChange={update} />
         </SettingsPanel>
+        <SettingsPanel value="mcp">
+          <McpSettings />
+        </SettingsPanel>
         <SettingsPanel value="import-export">
           <ImportExportSettings />
         </SettingsPanel>
-        {tab !== "import-export" && (
+        {tab !== "import-export" && tab !== "mcp" && (
           <div className="flex flex-col gap-4">
             {error && (
               <Alert tone="danger" title={t("Fehler")}>
