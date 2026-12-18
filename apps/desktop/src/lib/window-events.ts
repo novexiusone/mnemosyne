@@ -3,6 +3,8 @@ import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 const DATA_CHANGED = "mnemosyne:data-changed";
+/** Emitted by the backend when an MCP client changed the library. */
+const MCP_LIBRARY_CHANGED = "library-changed";
 
 /** Tells an open add-card window which deck the user wants to add to. */
 export const CARD_WINDOW_DECK_EVENT = "mnemosyne:card-window-deck";
@@ -27,5 +29,9 @@ export function relayDataChangesFromOtherWindows() {
   const stopListening = listen<string>(DATA_CHANGED, ({ payload: source }) => {
     if (source !== ownLabel) dispatchDataChanged();
   });
-  return () => void stopListening.then((stop) => stop());
+  const stopListeningToMcp = listen(MCP_LIBRARY_CHANGED, dispatchDataChanged);
+  return () => {
+    void stopListening.then((stop) => stop());
+    void stopListeningToMcp.then((stop) => stop());
+  };
 }

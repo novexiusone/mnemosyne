@@ -16,6 +16,7 @@ import type {
   NoteView,
   SchedulingState,
   ScoreInputs,
+  McpConfig,
   Settings,
 } from "./types";
 
@@ -65,6 +66,10 @@ export const api = {
   recordScore: (value: number) => invoke<number | null>("record_score", { value }),
   settings: () => invoke<Settings>("get_settings"),
   updateSettings: (settings: Settings) => invoke<Settings>("update_settings", { settings }),
+  mcpConfig: () => invoke<McpConfig>("get_mcp_config"),
+  setMcpConfig: (config: McpConfig) => invoke<McpConfig>("set_mcp_config", { config }),
+  mcpToken: () => invoke<string>("get_mcp_token"),
+  regenerateMcpToken: () => invoke<string>("regenerate_mcp_token"),
   exportCsv: (path: string, deckId?: string) =>
     invoke<number>("export_csv", { path, deckId: deckId ?? null }),
   inspectApkg: (path: string) => invoke<ImportSummary>("inspect_apkg", { path }),

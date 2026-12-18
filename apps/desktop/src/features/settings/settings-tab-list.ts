@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   Bell,
   GraduationCap,
+  Plug,
   SlidersHorizontal,
   Sparkles,
   UserRound,
@@ -14,6 +15,7 @@ export const settingsTabs = [
   { value: "notifications", label: "Erinnerungen", icon: Bell },
   { value: "account", label: "Konto", icon: UserRound },
   { value: "ai", label: "KI", icon: Sparkles },
+  { value: "mcp", label: "MCP", icon: Plug },
   { value: "import-export", label: "Import & Export", icon: ArrowLeftRight },
 ] as const satisfies readonly { value: string; label: string; icon: LucideIcon }[];
 

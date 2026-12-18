@@ -4,6 +4,24 @@ export type Language = "de" | "en";
 type Variables = Record<string, string | number>;
 
 const en: Record<string, string> = {
+  "MCP-Server": "MCP server",
+  "Lässt einen MCP-Client wie Claude Decks, Ordner und Notizen verwalten, solange Mnemosyne läuft. Der Server lauscht nur auf diesem Computer.":
+    "Lets an MCP client such as Claude manage decks, folders and notes while Mnemosyne is running. The server only listens on this computer.",
+  "MCP-Server aktivieren": "Enable MCP server",
+  "Ohne Zugriffstoken lehnt der Server jede Anfrage ab.":
+    "Without the access token the server rejects every request.",
+  Port: "Port",
+  "Löschen erlauben": "Allow deleting",
+  "Bietet Werkzeuge an, die Notizen, Decks und Ordner löschen. Gelöschte Decks nehmen ihre Karten mit.":
+    "Offers tools that delete notes, decks and folders. Deleted decks take their cards with them.",
+  Zugriffstoken: "Access token",
+  "Token erneuern": "Regenerate token",
+  "Bisherige Clients verlieren den Zugriff.": "Existing clients lose access.",
+  "Befehl kopieren": "Copy command",
+  Kopiert: "Copied",
+  "Fügt den Server in Claude Code hinzu.": "Adds the server to Claude Code.",
+  "Zugriffstoken anzeigen": "Show access token",
+  "Zugriffstoken verbergen": "Hide access token",
   "Ordner suchen": "Search folders",
   "Ordner suchen …": "Search folders …",
   "Filtern …": "Filter…",

@@ -2,6 +2,7 @@ pub mod ai;
 pub mod auth;
 pub mod decks;
 pub mod folders;
+pub mod mcp;
 pub mod media;
 pub mod notes;
 pub mod notifications;
