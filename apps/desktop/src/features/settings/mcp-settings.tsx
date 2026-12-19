@@ -10,10 +10,6 @@ import { Button } from "@/components/arc/button/button";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
 import { PasswordField } from "@/components/arc/password-field/password-field";
 
-function connectCommand(config: McpConfig, token: string) {
-  return `claude mcp add --transport http mnemosyne http://127.0.0.1:${config.port}/mcp --header "Authorization: Bearer ${token}"`;
-}
-
 /** Every change here applies at once: the server starts, stops or restarts, so there is no save button. */
 export function McpSettings() {
   const { t } = useI18n();
@@ -57,9 +53,8 @@ export function McpSettings() {
     }
   }
 
-  async function copyCommand() {
-    if (!config) return;
-    await navigator.clipboard.writeText(connectCommand(config, token));
+  async function copyToken() {
+    await navigator.clipboard.writeText(token);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   }
@@ -100,9 +95,9 @@ export function McpSettings() {
             }}
           />
           <div className="flex flex-wrap items-center gap-3">
-            <Button variant="secondary" onClick={() => void copyCommand()}>
+            <Button variant="secondary" onClick={() => void copyToken()}>
               <Copy size={16} />
-              {copied ? t("Kopiert") : t("Befehl kopieren")}
+              {copied ? t("Kopiert") : t("Token kopieren")}
             </Button>
             <Button variant="secondary" loading={busy} onClick={() => void regenerate()}>
               <RefreshCw size={16} />
