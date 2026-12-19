@@ -60,12 +60,7 @@ export function McpSettings() {
   }
 
   return (
-    <SettingsGroup
-      title={t("MCP-Server")}
-      description={t(
-        "Lässt einen MCP-Client wie Claude Decks, Ordner und Notizen verwalten, solange Mnemosyne läuft. Der Server lauscht nur auf diesem Computer.",
-      )}
-    >
+    <SettingsGroup title={t("MCP-Server")}>
       {config && (
         <div className="flex flex-col gap-5">
           <Checkbox
