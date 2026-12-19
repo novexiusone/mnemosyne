@@ -3,11 +3,11 @@ import { Copy, RefreshCw } from "lucide-react";
 import { api, errorMessage } from "@/lib/tauri";
 import type { McpConfig } from "@/lib/types";
 import { useI18n } from "@/features/settings/i18n";
+import { McpPortField } from "@/features/settings/mcp-port-field";
 import { SettingsGroup } from "@/features/settings/settings-group";
 import { Alert } from "@/components/arc/alert/alert";
 import { Button } from "@/components/arc/button/button";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
-import { NumberField } from "@/components/arc/number-field/number-field";
 import { PasswordField } from "@/components/arc/password-field/password-field";
 
 function connectCommand(config: McpConfig, token: string) {
@@ -16,7 +16,7 @@ function connectCommand(config: McpConfig, token: string) {
 
 /** Every change here applies at once: the server starts, stops or restarts, so there is no save button. */
 export function McpSettings() {
-  const { language, t } = useI18n();
+  const { t } = useI18n();
   const [config, setConfig] = useState<McpConfig | null>(null);
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
@@ -80,16 +80,7 @@ export function McpSettings() {
             disabled={busy}
             onCheckedChange={(checked) => void apply({ enabled: checked === true })}
           />
-          <NumberField
-            stepLabels={{ increase: t("{label} erhöhen"), decrease: t("{label} verringern") }}
-            label={t("Port")}
-            value={config.port}
-            onValueChange={(port) => void apply({ port })}
-            min={1024}
-            max={65535}
-            locale={language === "de" ? "de-DE" : "en-US"}
-            disabled={busy}
-          />
+          <McpPortField port={config.port} disabled={busy} onCommit={(port) => apply({ port })} />
           <Checkbox
             label={t("Löschen erlauben")}
             description={t(
