@@ -129,10 +129,13 @@ export interface Dashboard {
   activity: ActivityDay[];
 }
 
+export type McpPermission =
+  `${"read" | "create" | "update" | "delete"}_${"decks" | "folders" | "cards"}` | "read_statistics";
+
 export interface McpConfig {
   enabled: boolean;
   port: number;
-  allow_delete: boolean;
+  permissions: McpPermission[];
 }
 
 export interface Settings {

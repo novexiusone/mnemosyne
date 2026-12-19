@@ -240,6 +240,25 @@ pub struct ImportedNote {
 pub struct McpConfig {
     pub enabled: bool,
     pub port: u16,
-    /// Whether the delete tools are offered to MCP clients at all.
-    pub allow_delete: bool,
+    /// Only the tools these allow are offered to MCP clients.
+    pub permissions: Vec<McpPermission>,
+}
+
+/// One thing an MCP client may do; every tool needs exactly one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum McpPermission {
+    ReadDecks,
+    CreateDecks,
+    UpdateDecks,
+    DeleteDecks,
+    ReadFolders,
+    CreateFolders,
+    UpdateFolders,
+    DeleteFolders,
+    ReadCards,
+    CreateCards,
+    UpdateCards,
+    DeleteCards,
+    ReadStatistics,
 }

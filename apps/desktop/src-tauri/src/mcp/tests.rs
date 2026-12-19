@@ -1,6 +1,6 @@
 use super::Server;
-use crate::db::Db;
-use crate::models::McpConfig;
+use crate::db::{Db, DEFAULT_PERMISSIONS};
+use crate::models::{McpConfig, McpPermission};
 use serde_json::{json, Value};
 use std::net::TcpListener;
 use std::sync::Mutex;
@@ -70,6 +70,16 @@ impl Client {
         self.post(Some(TOKEN), notice).await;
     }
 
+    async fn tool_names(&mut self, id: u32) -> Vec<String> {
+        let tools = self.call(id, "tools/list", json!({})).await;
+        tools["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|tool| tool["name"].as_str().unwrap().into())
+            .collect()
+    }
+
     async fn tool(&mut self, id: u32, name: &str, arguments: Value) -> Value {
         let reply = self
             .call(
@@ -85,8 +95,24 @@ impl Client {
     }
 }
 
+const EVERYTHING: [McpPermission; 13] = [
+    McpPermission::ReadDecks,
+    McpPermission::CreateDecks,
+    McpPermission::UpdateDecks,
+    McpPermission::DeleteDecks,
+    McpPermission::ReadFolders,
+    McpPermission::CreateFolders,
+    McpPermission::UpdateFolders,
+    McpPermission::DeleteFolders,
+    McpPermission::ReadCards,
+    McpPermission::CreateCards,
+    McpPermission::UpdateCards,
+    McpPermission::DeleteCards,
+    McpPermission::ReadStatistics,
+];
+
 async fn running(
-    allow_delete: bool,
+    permissions: &[McpPermission],
 ) -> (
     tauri::App<tauri::test::MockRuntime>,
     Server,
@@ -102,7 +128,7 @@ async fn running(
     let config = McpConfig {
         enabled: true,
         port,
-        allow_delete,
+        permissions: permissions.to_vec(),
     };
     server
         .apply(app.handle(), &config, || Ok(TOKEN.into()))
@@ -113,7 +139,7 @@ async fn running(
 
 #[tokio::test]
 async fn rejects_requests_without_the_token() {
-    let (_app, _server, port, _dir) = running(true).await;
+    let (_app, _server, port, _dir) = running(&EVERYTHING).await;
     let mut client = Client::new(port);
     let body = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
     assert_eq!(client.post(None, body.clone()).await.status(), 401);
@@ -122,18 +148,12 @@ async fn rejects_requests_without_the_token() {
 
 #[tokio::test]
 async fn manages_decks_and_notes_and_hides_deleting_by_default() {
-    let (_app, _server, port, _dir) = running(false).await;
+    let (_app, _server, port, _dir) = running(&DEFAULT_PERMISSIONS).await;
     let mut client = Client::new(port);
     client.initialize().await;
 
-    let tools = client.call(2, "tools/list", json!({})).await;
-    let names: Vec<&str> = tools["result"]["tools"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|tool| tool["name"].as_str().unwrap())
-        .collect();
-    assert!(names.contains(&"create_deck"));
+    let names = client.tool_names(2).await;
+    assert!(names.contains(&"create_deck".to_string()));
     assert!(!names.iter().any(|name| name.starts_with("delete_")));
 
     let deck = client
@@ -151,7 +171,7 @@ async fn manages_decks_and_notes_and_hides_deleting_by_default() {
 
 #[tokio::test]
 async fn deletes_when_allowed_and_stops_listening_when_disabled() {
-    let (app, server, port, _dir) = running(true).await;
+    let (app, server, port, _dir) = running(&EVERYTHING).await;
     let mut client = Client::new(port);
     client.initialize().await;
     let deck = client.tool(2, "create_deck", json!({"name": "Temp"})).await;
@@ -168,11 +188,54 @@ async fn deletes_when_allowed_and_stops_listening_when_disabled() {
     let off = McpConfig {
         enabled: false,
         port,
-        allow_delete: true,
+        permissions: EVERYTHING.to_vec(),
     };
     server
         .apply(app.handle(), &off, || Ok(TOKEN.into()))
         .await
         .unwrap();
     assert!(client.http.get(&client.url).send().await.is_err());
+}
+
+#[tokio::test]
+async fn offers_only_the_tools_that_are_allowed() {
+    let allowed = [McpPermission::ReadDecks, McpPermission::CreateCards];
+    let (_app, _server, port, _dir) = running(&allowed).await;
+    let mut client = Client::new(port);
+    client.initialize().await;
+
+    let mut names = client.tool_names(2).await;
+    names.sort();
+    assert_eq!(names, ["create_notes", "list_decks"]);
+    let denied = client
+        .call(
+            3,
+            "tools/call",
+            json!({"name": "create_deck", "arguments": {"name": "No"}}),
+        )
+        .await;
+    assert!(denied["error"].is_object());
+}
+
+/// A tool missing from the permission table would stay listed here.
+#[tokio::test]
+async fn offers_nothing_without_permissions() {
+    let (_app, _server, port, _dir) = running(&[]).await;
+    let mut client = Client::new(port);
+    client.initialize().await;
+    assert!(client.tool_names(2).await.is_empty());
+}
+
+#[test]
+fn remembers_the_permissions_and_leaves_deleting_off_until_chosen() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Db::new(dir.path().join("test.db"), dir.path().join("media")).unwrap();
+    assert_eq!(db.mcp_config().unwrap().permissions, DEFAULT_PERMISSIONS);
+
+    let config = McpConfig {
+        permissions: vec![McpPermission::DeleteCards],
+        ..db.mcp_config().unwrap()
+    };
+    db.set_mcp_config(&config).unwrap();
+    assert_eq!(db.mcp_config().unwrap().permissions, config.permissions);
 }

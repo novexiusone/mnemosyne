@@ -1,6 +1,6 @@
 use crate::db::Db;
 use crate::error::AppError;
-use crate::models::{DeckFolderInput, DeckInput, NoteInput};
+use crate::models::{DeckFolderInput, DeckInput, McpPermission, NoteInput};
 use rmcp::handler::server::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{CallToolResult, ContentBlock};
@@ -11,7 +11,23 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 const LIBRARY_CHANGED: &str = "library-changed";
-const DELETE_TOOLS: [&str; 3] = ["delete_note", "delete_deck", "delete_folder"];
+const TOOL_PERMISSIONS: [(&str, McpPermission); 15] = [
+    ("list_decks", McpPermission::ReadDecks),
+    ("create_deck", McpPermission::CreateDecks),
+    ("update_deck", McpPermission::UpdateDecks),
+    ("delete_deck", McpPermission::DeleteDecks),
+    ("list_folders", McpPermission::ReadFolders),
+    ("create_folder", McpPermission::CreateFolders),
+    ("update_folder", McpPermission::UpdateFolders),
+    ("move_folder", McpPermission::UpdateFolders),
+    ("delete_folder", McpPermission::DeleteFolders),
+    ("list_notes", McpPermission::ReadCards),
+    ("get_review_queue", McpPermission::ReadCards),
+    ("create_notes", McpPermission::CreateCards),
+    ("update_note", McpPermission::UpdateCards),
+    ("delete_note", McpPermission::DeleteCards),
+    ("get_dashboard", McpPermission::ReadStatistics),
+];
 
 #[derive(Deserialize, JsonSchema)]
 struct DeckScope {
@@ -73,10 +89,10 @@ pub struct Library<R: Runtime> {
 }
 
 impl<R: Runtime> Library<R> {
-    pub fn new(app: AppHandle<R>, allow_delete: bool) -> Self {
+    pub fn new(app: AppHandle<R>, permissions: &[McpPermission]) -> Self {
         let mut tool_router = Self::tool_router();
-        if !allow_delete {
-            for name in DELETE_TOOLS {
+        for (name, permission) in TOOL_PERMISSIONS {
+            if !permissions.contains(&permission) {
                 tool_router.remove_route(name);
             }
         }

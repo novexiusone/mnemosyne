@@ -3,6 +3,7 @@ import { Copy, RefreshCw } from "lucide-react";
 import { api, errorMessage } from "@/lib/tauri";
 import type { McpConfig } from "@/lib/types";
 import { useI18n } from "@/features/settings/i18n";
+import { McpPermissions } from "@/features/settings/mcp-permissions";
 import { McpPortField } from "@/features/settings/mcp-port-field";
 import { SettingsGroup } from "@/features/settings/settings-group";
 import { Alert } from "@/components/arc/alert/alert";
@@ -71,14 +72,10 @@ export function McpSettings() {
             onCheckedChange={(checked) => void apply({ enabled: checked === true })}
           />
           <McpPortField port={config.port} disabled={busy} onCommit={(port) => apply({ port })} />
-          <Checkbox
-            label={t("Löschen erlauben")}
-            description={t(
-              "Bietet Werkzeuge an, die Notizen, Decks und Ordner löschen. Gelöschte Decks nehmen ihre Karten mit.",
-            )}
-            checked={config.allow_delete}
+          <McpPermissions
+            permissions={config.permissions}
             disabled={busy}
-            onCheckedChange={(checked) => void apply({ allow_delete: checked === true })}
+            onChange={(permissions) => void apply({ permissions })}
           />
           <PasswordField
             label={t("Zugriffstoken")}
