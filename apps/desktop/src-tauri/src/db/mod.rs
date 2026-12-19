@@ -19,6 +19,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 pub use library_sync::{is_library_entity, PendingRecord, RemoteRecord};
+#[cfg(test)]
+pub use mcp::DEFAULT_PERMISSIONS;
 pub use shared::{cloze_indices, new_scheduling, now};
 
 pub struct Db {

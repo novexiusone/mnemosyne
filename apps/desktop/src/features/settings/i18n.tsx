@@ -10,9 +10,12 @@ const en: Record<string, string> = {
     "Without the access token the server rejects every request.",
   Port: "Port",
   "Erlaubt sind 1024 bis 65535.": "Allowed range: 1024 to 65535.",
-  "Löschen erlauben": "Allow deleting",
-  "Bietet Werkzeuge an, die Notizen, Decks und Ordner löschen. Gelöschte Decks nehmen ihre Karten mit.":
-    "Offers tools that delete notes, decks and folders. Deleted decks take their cards with them.",
+  "Erlaubte Funktionen": "Allowed actions",
+  "Was nicht angekreuzt ist, bietet der Server gar nicht an. Gelöschte Decks nehmen ihre Karten mit.":
+    "The server does not offer what is unchecked. Deleted decks take their cards with them.",
+  Lesen: "Read",
+  Deckordner: "Folders",
+  Karteikarten: "Cards",
   Zugriffstoken: "Access token",
   "Token erneuern": "Regenerate token",
   "Bisherige Clients verlieren den Zugriff.": "Existing clients lose access.",

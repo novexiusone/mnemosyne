@@ -64,9 +64,9 @@ async fn start<R: Runtime>(
             AppError::Message(format!("Port {} ist nicht verfügbar: {error}", config.port))
         })?;
     let stop = CancellationToken::new();
-    let (app, allow_delete) = (app.clone(), config.allow_delete);
+    let (app, permissions) = (app.clone(), config.permissions.clone());
     let service = StreamableHttpService::new(
-        move || Ok(tools::Library::new(app.clone(), allow_delete)),
+        move || Ok(tools::Library::new(app.clone(), &permissions)),
         Arc::new(LocalSessionManager::default()),
         StreamableHttpServerConfig::default().with_cancellation_token(stop.child_token()),
     );
