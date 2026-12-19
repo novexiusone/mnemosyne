@@ -5,8 +5,6 @@ type Variables = Record<string, string | number>;
 
 const en: Record<string, string> = {
   "MCP-Server": "MCP server",
-  "Lässt einen MCP-Client wie Claude Decks, Ordner und Notizen verwalten, solange Mnemosyne läuft. Der Server lauscht nur auf diesem Computer.":
-    "Lets an MCP client such as Claude manage decks, folders and notes while Mnemosyne is running. The server only listens on this computer.",
   "MCP-Server aktivieren": "Enable MCP server",
   "Ohne Zugriffstoken lehnt der Server jede Anfrage ab.":
     "Without the access token the server rejects every request.",
